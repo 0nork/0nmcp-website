@@ -137,7 +137,7 @@ export default function GridPage() {
           <Link href="/dashboard" style={{ color: TEXT_DIM, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <ArrowLeft size={18} />
           </Link>
-          <Image src="/brand/0nmcp-logo.png" alt="0nMCP" width={100} height={35} style={{ objectFit: 'contain' }} />
+          <Image src="/brand/0nmcp-logo.png" alt="0nCore" width={210} height={35} style={{ objectFit: 'contain' }} />
           <span style={{ color: TEXT_MUTED, fontSize: '0.875rem' }}>/</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <LayoutGrid size={18} style={{ color: ACCENT }} />

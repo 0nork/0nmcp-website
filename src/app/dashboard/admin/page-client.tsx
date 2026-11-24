@@ -41,7 +41,7 @@ export default function DashboardAdminPage() {
           <Link href="/dashboard" style={{ color: TEXT_DIM, textDecoration: 'none', display: 'flex' }}>
             <ArrowLeft size={18} />
           </Link>
-          <Image src="/brand/0nmcp-logo.png" alt="0nMCP" width={100} height={35} style={{ objectFit: 'contain' }} />
+          <Image src="/brand/0nmcp-logo.png" alt="0nCore" width={210} height={35} style={{ objectFit: 'contain' }} />
           <span style={{ color: '#4a5568', fontSize: '0.875rem' }}>/</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Shield size={18} style={{ color: '#ff3d3d' }} />

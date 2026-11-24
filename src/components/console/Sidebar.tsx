@@ -154,7 +154,7 @@ export function Sidebar({ view, setView, mode, onToggleMode, connectedCount, mcp
         {iconsOnly ? (
           <Icon0n size={24} />
         ) : (
-          <Image src="/brand/0nmcp-logo.png" alt="0nMCP" width={120} height={42} className="object-contain" priority />
+          <Image src="/brand/0nmcp-logo.png" alt="0nCore" width={252} height={42} className="object-contain" priority />
         )}
       </div>
 

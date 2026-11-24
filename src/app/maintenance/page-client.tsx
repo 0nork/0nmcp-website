@@ -40,7 +40,7 @@ export default function MaintenancePage() {
 
       {/* Logo */}
       <div style={{ position: 'relative', zIndex: 1, marginBottom: '2rem' }}>
-        <Image src="/brand/0nmcp-logo.png" alt="0nMCP" width={160} height={56} style={{ objectFit: 'contain' }} priority />
+        <Image src="/brand/0nmcp-logo.png" alt="0nCore" width={336} height={56} style={{ objectFit: 'contain' }} priority />
       </div>
 
       {/* Radial Burst SVG — The Centerpiece */}

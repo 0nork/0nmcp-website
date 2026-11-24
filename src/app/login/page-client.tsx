@@ -212,7 +212,7 @@ function BrandPanel() {
       <div className="login-on-brand-inner">
         {/* Logo — on a white chip so the color wordmark reads on the green panel */}
         <div className="mb-9 inline-flex rounded-2xl bg-white px-5 py-3.5 shadow-lg">
-          <Image src="/brand/0nmcp-logo.png" alt="0nMCP" width={170} height={41} className="object-contain h-9 w-auto" priority />
+          <Image src="/brand/0nmcp-logo.png" alt="0nCore" width={246} height={41} className="object-contain h-9 w-auto" priority />
         </div>
 
         {/* Tagline */}

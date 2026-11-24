@@ -19,7 +19,7 @@ export default function OnEnginePage() {
         padding: '1rem 2rem', borderBottom: '1px solid var(--bg-card)',
       }}>
         <Link href="/" style={{ textDecoration: 'none' }}>
-          <Image src="/brand/0nmcp-logo.png" alt="0nMCP" width={120} height={42} style={{ objectFit: 'contain' }} />
+          <Image src="/brand/0nmcp-logo.png" alt="0nCore" width={252} height={42} style={{ objectFit: 'contain' }} />
         </Link>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
           <Link href="/login" style={{ padding: '0.5rem 1rem', fontSize: '0.8125rem', color: 'rgba(255,255,255,0.5)', textDecoration: 'none', fontWeight: 600 }}>

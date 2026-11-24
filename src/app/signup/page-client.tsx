@@ -139,7 +139,7 @@ function BrandPanel() {
     <div className="login-on-brand">
       <div className="login-on-brand-inner">
         <div className="mb-9 inline-flex rounded-2xl bg-white px-5 py-3.5 shadow-lg">
-          <Image src="/brand/0nmcp-logo.png" alt="0nMCP" width={170} height={41} className="object-contain h-9 w-auto" priority />
+          <Image src="/brand/0nmcp-logo.png" alt="0nCore" width={246} height={41} className="object-contain h-9 w-auto" priority />
         </div>
 
         <h2 className="text-[clamp(1.6rem,3vw,2.2rem)] font-extrabold text-white leading-tight mb-3">

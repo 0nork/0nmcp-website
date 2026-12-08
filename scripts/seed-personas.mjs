@@ -44,8 +44,8 @@ async function callClaude(prompt, maxTokens = 2048) {
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5-20250929',
-      max_tokens: maxTokens,
+      model: 'claude-sonnet-5-5',
+      max_tokens: Math.max(maxTokens, 8192),
       messages: [{ role: 'user', content: prompt }],
     }),
   })
@@ -56,7 +56,8 @@ async function callClaude(prompt, maxTokens = 2048) {
   }
 
   const data = await response.json()
-  const text = data.content?.[0]?.text || ''
+  // Sonnet 5.5 can return a thinking block first, so join the text blocks by type.
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text || '').join('')
   console.log(`OK (${text.length} chars)`)
   return text
 }

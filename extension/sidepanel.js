@@ -378,8 +378,10 @@ async function executeAnthropic(settings, assistantMsg) {
       'anthropic-dangerous-direct-browser-access': 'true',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5-20250929',
-      max_tokens: 2048,
+      // Claude Sonnet 4.5 was retired on Nov 30, 2026; every request to it errors.
+      model: 'claude-sonnet-5-5',
+      max_tokens: 4096,
+      output_config: { effort: 'low' },
       system: SYSTEM_PROMPT,
       stream: true,
       messages: apiMessages,

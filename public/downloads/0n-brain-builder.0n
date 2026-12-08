@@ -140,7 +140,7 @@
       "mcp_server": "anthropic",
       "tool": "ant_message_create",
       "inputs": {
-        "model": "claude-sonnet-4-5-20250929",
+        "model": "claude-sonnet-5-5",
         "max_tokens": "4096",
         "system": "You are the 0n Brain Builder. Analyze this business data and produce a complete Business Intelligence Profile. Include: business type, customer segments, sales cycle stages, communication channels used, revenue patterns, automation opportunities, and recommended operations. Output as structured JSON.",
         "message": "CONTACTS: {{step.scan-contacts.output.contacts}}\nPIPELINES: {{step.scan-pipelines.output.pipelines}}\nCALENDARS: {{step.scan-calendars.output.calendars}}\nCONVERSATIONS: {{step.scan-conversations.output.conversations}}\nHEALTH: {{step.verify-connections.output.health_report}}"
@@ -158,7 +158,7 @@
       "mcp_server": "anthropic",
       "tool": "ant_message_create",
       "inputs": {
-        "model": "claude-sonnet-4-5-20250929",
+        "model": "claude-sonnet-5-5",
         "max_tokens": "8192",
         "system": "You are the 0n Brain Builder. Given this Business Intelligence Profile, generate a complete set of Federated Operating Procedures (FOPs). Each operation must follow the three-level hierarchy: Phase (Pipeline) → Moment (Assembly Line) → Action (Radial Burst). Output as .fed JSON format with operations array, each containing phases, moments, and actions. Include: lead-capture, lead-nurture, appointment-booking, follow-up-sequence, payment-collection, onboarding, retention, and win-back operations.",
         "message": "BUSINESS PROFILE:\n{{step.analyze-business.output.business_profile}}\n\nAVAILABLE SERVICES: {{step.verify-connections.output.healthy}}\n\nBUSINESS: {{variables.business_name}} ({{variables.business_type}})"
@@ -351,7 +351,7 @@
       "mcp_server": "anthropic",
       "tool": "ant_message_create",
       "inputs": {
-        "model": "claude-sonnet-4-5-20250929",
+        "model": "claude-sonnet-5-5",
         "max_tokens": "2048",
         "system": "Generate MCP configuration files for all 7 supported AI platforms.",
         "message": "Generate configs for: Claude Desktop, Cursor, Windsurf, Gemini, Continue, Cline, OpenAI. Brain: {{step.encrypt-bundle.output.sealed_path}}. Services: {{step.verify-connections.output.healthy}}",

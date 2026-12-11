@@ -185,8 +185,9 @@ testBtn.addEventListener('click', async () => {
           'anthropic-dangerous-direct-browser-access': 'true',
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-5-20250929',
-          max_tokens: 10,
+          model: 'claude-sonnet-5-5',
+          max_tokens: 64,
+          output_config: { effort: 'low' },
           messages: [{ role: 'user', content: 'ping' }],
         }),
       })

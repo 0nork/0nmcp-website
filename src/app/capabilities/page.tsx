@@ -54,7 +54,7 @@ const routingExamples = [
   {
     capability: '{{ai.generate_text}}',
     label: 'Generate text with AI',
-    providers: ['Groq', 'OpenAI', 'Claude', 'Mistral', 'Ollama', 'Gemini'],
+    providers: ['Groq', 'OpenAI', 'Claude', 'Mistral', 'Gemini'],
     color: '#f472b6',
   },
 ]
@@ -96,7 +96,7 @@ const capabilityCategories = [
   {
     category: 'AI / Language',
     capabilities: [
-      { name: 'ai.generate_text', desc: 'Generate text', providers: 'OpenAI, Claude, Groq, Mistral, Ollama, Gemini' },
+      { name: 'ai.generate_text', desc: 'Generate text', providers: 'OpenAI, Claude, Groq, Mistral, Gemini' },
       { name: 'ai.summarize', desc: 'Summarize content', providers: 'OpenAI, Claude, Groq, Mistral' },
       { name: 'ai.translate', desc: 'Translate text', providers: 'OpenAI, Claude, Google, DeepL' },
       { name: 'ai.classify', desc: 'Classify / tag content', providers: 'OpenAI, Claude, Groq, Mistral' },

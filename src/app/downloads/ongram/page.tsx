@@ -136,7 +136,7 @@ export default function OnGramPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
             {[
               { num: '1', title: 'Mini App', desc: 'Full 0nAI dashboard — chat, tasks, files, Knowledge Layer — all inside Telegram.' },
-              { num: '2', title: 'AI Chat Bot', desc: 'Ollama/Groq-powered responses with your Knowledge Layer. Fast, private, contextual.' },
+              { num: '2', title: 'AI Chat Bot', desc: 'Groq-powered responses with your Knowledge Layer. Fast, private, contextual.' },
               { num: '3', title: 'Inline Queries', desc: '@0nGramBot in any chat for viral tool access. Share AI results with anyone.' },
               { num: '4', title: 'Telegram Stars', desc: 'Pay per execution with Telegram\'s digital currency. Frictionless micropayments.' },
               { num: '5', title: 'Stripe Payments', desc: 'Premium services via native Telegram payment UI. Seamless checkout.' },

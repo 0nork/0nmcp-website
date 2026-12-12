@@ -177,7 +177,6 @@ const COMPARISON: Record<
     { metric: 'Multi-AI debate', typical: 'None', onmcp: '0nPlex — 5 models synthesize' },
     { metric: 'Brand voice', typical: 'None', onmcp: '0nCore voice generation' },
     { metric: 'Config generation', typical: 'Manual', onmcp: 'Auto for Claude, Gemini, Cursor' },
-    { metric: 'Local AI', typical: 'None', onmcp: 'Ollama + Groq fallback' },
   ],
 }
 

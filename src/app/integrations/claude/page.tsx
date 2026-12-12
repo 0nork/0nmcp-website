@@ -52,7 +52,7 @@ const CATEGORIES = [
   { name: 'CRM', tools: 289, services: 'Contacts, Calendar, Pipeline, Social, Users, Objects, Invoices, Payments, Products, Locations', color: '#a78bfa' },
   { name: 'Payments', tools: 32, services: 'Stripe charges, subscriptions, invoices, products, customers, payouts', color: '#635bff' },
   { name: 'Communication', tools: 146, services: 'Slack channels/messages, Telegram bot API, Twilio SMS/voice, Discord', color: '#00d4ff' },
-  { name: 'AI Models', tools: 18, services: 'OpenAI, Gemini, Grok, Ollama, Anthropic', color: '#a78bfa' },
+  { name: 'AI Models', tools: 18, services: 'OpenAI, Gemini, Grok, Anthropic', color: '#a78bfa' },
   { name: 'Developer', tools: 28, services: 'GitHub repos, PRs, issues, actions, releases, webhooks', color: '#6EE05A' },
   { name: 'Infrastructure', tools: 44, services: 'Supabase, Vercel, Google Cloud, Cloudflare, Azure', color: '#FF6B35' },
   { name: 'Content', tools: 34, services: 'Sanity CMS, Dev.to publishing, Notion, Airtable', color: '#00C2C7' },

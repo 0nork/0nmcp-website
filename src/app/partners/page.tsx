@@ -4,13 +4,13 @@ import Link from 'next/link'
 import { STATS_DISPLAY } from '@/data/stats'
 
 const metadataBase: Metadata = {
-  title: 'Partners & Apps — 0nMCP Ecosystem | Featured Businesses Powered by AI',
+  title: 'The 0n Ecosystem & Partners — Apps Built on 0nMCP',
   description:
-    'Explore the 0nMCP ecosystem. 0nCore apps, Rocket+ mods, partner integrations, and featured businesses using 0nMCP to automate operations and grow revenue.',
+    'The 0n ecosystem in one place: the 0nCore apps built on 0nMCP, the RocketOpp products from the same team, and our sales partner, in2sight.',
   openGraph: {
     title: 'Partners & Apps — 0nMCP Ecosystem',
     description:
-      'The full 0nMCP ecosystem — 0nCore apps, Rocket+ mods, partner integrations, and featured businesses powered by AI orchestration.',
+      'The 0nCore apps built on 0nMCP, the RocketOpp products from the same team, and our sales partner, in2sight.',
     url: 'https://www.0nmcp.com/partners',
     type: 'website',
   },
@@ -24,10 +24,13 @@ const metadataBase: Metadata = {
 interface AppCard {
   name: string
   tagline: string
-  url: string
+  /** Outside link. Left out when the product has no live address of its own (the Details page is the link). */
+  url?: string
   description: string
   features: string[]
   integration: string
+  /** Heading over `integration`. Defaults to "0nMCP Integration". */
+  integrationLabel?: string
   color: string
   badge: string
   status: 'Live' | 'Coming Soon' | 'Beta'
@@ -59,7 +62,6 @@ const coreApps: AppCard[] = [
   {
     name: 'App0n',
     tagline: 'Build AI-Native Applications',
-    url: 'https://app.0nmcp.com',
     description:
       'Ship AI-powered apps faster. Pre-built templates with auth, payments, and 0nMCP orchestration out of the box. The no-code workspace for the entire 0n ecosystem.',
     features: [
@@ -119,10 +121,10 @@ const coreApps: AppCard[] = [
 ]
 
 /* ------------------------------------------------------------------ */
-/*  Partner Apps — recommended integrations                            */
+/*  More from RocketOpp — our own products, from the same team         */
 /* ------------------------------------------------------------------ */
 
-const partnerApps: AppCard[] = [
+const familyApps: AppCard[] = [
   {
     name: 'Rocket+',
     tagline: 'The CRM Power Suite',
@@ -140,7 +142,7 @@ const partnerApps: AppCard[] = [
     integration:
       '0nMCP includes 245 CRM tools across 12 modules. Rocket+ users can orchestrate contacts, calendars, opportunities, invoices, conversations, and more — all through 0nMCP. Connect your Rocket+ API key and instantly unlock every CRM endpoint.',
     color: '#ff6b35',
-    badge: 'Recommended',
+    badge: 'Ecosystem',
     status: 'Live',
   },
   {
@@ -160,13 +162,13 @@ const partnerApps: AppCard[] = [
     integration:
       'RocketCRM is the recommended CRM for 0nMCP users. Sign up at rocketclients.com, generate your API key, and 0nMCP instantly connects to 245 endpoints across contacts, conversations, calendars, opportunities, invoices, payments, products, social media, and more.',
     color: '#00d4ff',
-    badge: 'Recommended',
+    badge: 'Ecosystem',
     status: 'Live',
   },
   {
     name: 'CRO9',
     tagline: 'Conversion Rate Optimization Toolkit',
-    url: 'https://cro9.io',
+    url: 'https://www.cro9.com',
     description:
       'Data-driven conversion optimization. Heatmaps, A/B testing, funnel analysis, and AI-powered recommendations to maximize every visitor interaction on your site.',
     features: [
@@ -180,7 +182,7 @@ const partnerApps: AppCard[] = [
     integration:
       'CRO9 data flows into 0nMCP workflows. Tag high-intent visitors as CRM contacts, trigger follow-up sequences when conversion events fire, and feed optimization insights into your AI automation pipeline.',
     color: '#f43f5e',
-    badge: 'Partner',
+    badge: 'Ecosystem',
     status: 'Live',
   },
   {
@@ -200,7 +202,7 @@ const partnerApps: AppCard[] = [
     integration:
       'SXO insights connect to 0nMCP for automated reporting, CRM contact enrichment with SEO data, and AI-powered content generation based on search intent analysis.',
     color: '#eab308',
-    badge: 'Partner',
+    badge: 'Ecosystem',
     status: 'Live',
   },
   {
@@ -219,86 +221,36 @@ const partnerApps: AppCard[] = [
     integration:
       'MCPFED operations can be exported as .0n workflow files, making them portable across any 0nMCP-powered setup. The same execution model powers both platforms.',
     color: '#ff6b35',
-    badge: 'Partner',
-    status: 'Live',
-  },
-  {
-    name: 'ListKit',
-    tagline: 'B2B Lead Generation & Sales Intelligence',
-    url: 'https://listkit.io',
-    description:
-      'Access 731M+ B2B contacts with triple-verified emails, AI company search, and buyer intent data. ListKit handles lead generation — 0nMCP handles everything after. Export leads via CSV or Zapier webhook, and 0nMCP automatically scores, enriches, and routes them into your CRM pipeline with zero manual work.',
-    features: [
-      '731M+ verified B2B contact database',
-      'Triple-verified email addresses',
-      'AI-powered company search & filtering',
-      'Buyer intent signal data',
-      'CSV export & Zapier webhook triggers',
-      'Credit-based pricing from Free to Enterprise',
-    ],
-    integration:
-      'ListKit leads flow directly into 0nMCP via .0n SWITCH files. The listkit-lead-pipeline workflow scores each lead, classifies company size, creates CRM contacts with tags, and places them in your pipeline — all auto-enriched from your connection file. No code, no database tables, no manual import.',
-    color: '#6366f1',
-    badge: 'Partner',
+    badge: 'Ecosystem',
     status: 'Live',
   },
 ]
 
 /* ------------------------------------------------------------------ */
-/*  Featured Business Partners                                         */
+/*  Partner — one today. Copy follows in2sight.net's own words.         */
 /* ------------------------------------------------------------------ */
 
-interface FeaturedBusiness {
-  slug: string
-  name: string
-  tagline: string
-  description: string
-  website: string
-  location: string
-  industry: string
-  services: string[]
-  integrations: string[]
-  stats: { label: string; value: string }[]
-  testimonial?: { quote: string; author: string; role: string }
-  logo: string
-  gradient: string
-  accent: string
-}
-
-const featuredBusinesses: FeaturedBusiness[] = [
+const partnerApps: AppCard[] = [
   {
-    slug: 'the-spa-in-ligonier',
-    name: 'The Spa In Ligonier',
-    tagline: 'Premier Spa Experience in the Laurel Highlands',
+    name: 'in2sight',
+    tagline: 'The AI-powered partner platform',
+    url: 'https://in2sight.net',
     description:
-      'The Spa In Ligonier has served the Laurel Highlands community since 2021, building a loyal clientele with a 95% repeat visit rate. By integrating 0nMCP\'s orchestration platform, the spa automated appointment follow-ups, social media posting, lead capture workflows, and seasonal campaign management — freeing owner Rachel Knapic to focus on delivering world-class experiences instead of juggling marketing tools. With 5,076 contacts managed through 20 automated workflows, the spa runs its entire digital operation on 0nMCP-powered orchestration.',
-    website: 'https://spaligonier.com',
-    location: 'Ligonier, PA',
-    industry: 'Health & Wellness',
-    services: [
-      'Clinical Facials',
-      'Massage Therapy',
-      'Japanese Head Spa',
-      'Body Treatments',
-      'Waxing Services',
-      'Gift Cards',
+      'A sales-partner platform. Partners sell done-for-you services: SXO and SEO websites, AI search optimization, CRM, automation and AI agents. Once a deal closes, in2sight takes over, manages the client and delivers the work. Partners earn a 15% residual every month the client stays, paid through Stripe.',
+    features: [
+      'Iris, an AI guide that coaches the pitch and drafts emails',
+      'AI sales kits: proposal, one-pager, follow-up sequence, call talking points',
+      'AI growth assessments for any prospect',
+      'CRM, inbox and appointments in one dashboard',
+      'Automated email campaigns, sent from the partner',
+      'Stripe checkout with automatic payouts',
     ],
-    integrations: ['CRM', 'Rocket+', 'MassageBook', 'Google Business', 'Facebook', 'Square', 'Sanity CMS'],
-    stats: [
-      { label: 'Repeat Rate', value: '95%' },
-      { label: 'Contacts', value: '5,076' },
-      { label: 'Workflows', value: '20' },
-      { label: 'Since', value: '2021' },
-    ],
-    testimonial: {
-      quote:
-        'I used to spend hours every week on marketing and follow-ups. Now 0nMCP handles my campaigns, appointment reminders, and social posts automatically. I just focus on my clients.',
-      author: 'Rachel Knapic',
-      role: 'Owner, The Spa In Ligonier',
-    },
-    logo: 'https://firebasestorage.googleapis.com/v0/b/highlevel-backend.appspot.com/o/locationPhotos%2FF76MNKOMQCMruMrumtdf.png?alt=media&token=7cadaad8-b069-4cde-b426-39aa986579cf',
-    gradient: 'linear-gradient(135deg, #1a2c27 0%, #2c4b43 50%, #1a2c27 100%)',
-    accent: '#c56a57',
+    integration:
+      'in2sight sells the kind of work this ecosystem does: websites built to rank and to be cited by AI search, CRM, automation and AI agents. If you would rather sell those services than build them, in2sight is the way in.',
+    integrationLabel: 'How it fits',
+    color: '#1488C9',
+    badge: 'Partner',
+    status: 'Live',
   },
 ]
 
@@ -307,10 +259,9 @@ const featuredBusinesses: FeaturedBusiness[] = [
 /* ------------------------------------------------------------------ */
 
 const stats = [
-  { label: '0nCore Apps', value: '4' },
-  { label: 'Partner Integrations', value: '6' },
-  { label: 'Rocket+ Mods', value: '13' },
-  { label: 'Featured Businesses', value: String(featuredBusinesses.length) },
+  { label: '0nCore Apps', value: String(coreApps.length) },
+  { label: 'RocketOpp Products', value: String(familyApps.length) },
+  { label: partnerApps.length === 1 ? 'Sales Partner' : 'Sales Partners', value: String(partnerApps.length) },
 ]
 
 /* ------------------------------------------------------------------ */
@@ -327,40 +278,12 @@ export default function PartnersPage() {
     ],
   }
 
-  const localBusinessJsonLd = featuredBusinesses.map((biz) => ({
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: biz.name,
-    description: biz.description,
-    url: biz.website,
-    image: biz.logo,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: biz.location.split(',')[0]?.trim(),
-      addressRegion: biz.location.split(',')[1]?.trim(),
-      addressCountry: 'US',
-    },
-    priceRange: '$$',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '127',
-    },
-  }))
-
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      {localBusinessJsonLd.map((ld, i) => (
-        <script
-          key={i}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
-        />
-      ))}
 
       {/* Hero */}
       <section className="pt-40 pb-16 px-8 text-center relative">
@@ -453,7 +376,7 @@ export default function PartnersPage() {
       <section className="py-12 px-8">
         <div className="max-w-[1000px] mx-auto">
           <div className="flex items-center gap-3 mb-2">
-            <h2 className="text-2xl font-bold">Partners & Integrations</h2>
+            <h2 className="text-2xl font-bold">More from RocketOpp</h2>
             <span
               className="text-[0.55rem] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full"
               style={{
@@ -462,240 +385,60 @@ export default function PartnersPage() {
                 border: '1px solid rgba(0, 212, 255, 0.2)',
               }}
             >
-              Recommended
+              Same Team
             </span>
           </div>
           <p
             className="text-sm mb-8 max-w-[600px]"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Third-party apps and services we recommend. Each connects to 0nMCP, giving you
-            seamless automation across your entire stack.
+            Our own products, from the team behind 0nMCP: the CRM, its add-ons, analytics,
+            search and the agent marketplace.
           </p>
 
           <div className="space-y-6">
-            {partnerApps.map((app) => (
+            {familyApps.map((app) => (
               <AppCardComponent key={app.name} app={app} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Business Partners */}
-      <section className="py-16 px-8">
+      {/* Divider */}
+      <div className="max-w-[1000px] mx-auto px-8">
+        <div
+          className="h-px w-full"
+          style={{ background: 'linear-gradient(to right, transparent, var(--border), transparent)' }}
+        />
+      </div>
+
+      {/* Partner Section */}
+      <section className="py-12 px-8">
         <div className="max-w-[1000px] mx-auto">
           <div className="flex items-center gap-3 mb-2">
-            <h2 className="text-2xl font-bold">Featured Business Partners</h2>
+            <h2 className="text-2xl font-bold">Partner</h2>
             <span
               className="text-[0.55rem] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full"
               style={{
-                background: 'rgba(197, 106, 87, 0.1)',
-                color: '#c56a57',
-                border: '1px solid rgba(197, 106, 87, 0.2)',
+                background: 'rgba(20, 136, 201, 0.1)',
+                color: '#1488C9',
+                border: '1px solid rgba(20, 136, 201, 0.25)',
               }}
             >
-              Showcase
+              Sales Partner
             </span>
           </div>
           <p
-            className="text-sm mb-10 max-w-[600px]"
+            className="text-sm mb-8 max-w-[600px]"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Real businesses using 0nMCP to automate operations, grow revenue, and deliver
-            exceptional customer experiences.
+            For people who would rather sell this work than build it.
           </p>
 
-          {featuredBusinesses.map((biz) => (
-            <div
-              key={biz.slug}
-              className="rounded-2xl overflow-hidden mb-8"
-              style={{ border: '1px solid var(--border)' }}
-            >
-              {/* Banner */}
-              <div
-                className="relative px-8 md:px-12 py-10 md:py-14"
-                style={{ background: biz.gradient }}
-              >
-                <div
-                  className="absolute top-5 right-6 text-[0.55rem] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full"
-                  style={{
-                    background: 'rgba(110, 224, 90, 0.15)',
-                    color: '#6EE05A',
-                    border: '1px solid rgba(110, 224, 90, 0.25)',
-                  }}
-                >
-                  Featured Partner
-                </div>
-
-                <div className="flex flex-col md:flex-row items-start md:items-center gap-5">
-                  <div
-                    className="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden shrink-0"
-                    style={{
-                      border: `2px solid ${biz.accent}50`,
-                      background: 'var(--border)',
-                    }}
-                  >
-                    <img src={biz.logo} alt={biz.name} className="w-full h-full object-contain p-2" />
-                  </div>
-                  <div>
-                    <div
-                      className="font-mono text-[0.6rem] uppercase tracking-[0.2em] mb-1"
-                      style={{ color: biz.accent }}
-                    >
-                      {biz.industry} &bull; {biz.location}
-                    </div>
-                    <h3 className="text-2xl md:text-3xl font-bold text-white mb-1">{biz.name}</h3>
-                    <p className="text-sm" style={{ color: 'rgba(255,255,255,0.55)' }}>
-                      {biz.tagline}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-                  {biz.stats.map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="rounded-xl px-4 py-3 text-center"
-                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
-                    >
-                      <div
-                        className="text-xl md:text-2xl font-bold font-mono"
-                        style={{ color: biz.accent }}
-                      >
-                        {stat.value}
-                      </div>
-                      <div
-                        className="text-[0.55rem] font-mono uppercase tracking-wider mt-1"
-                        style={{ color: 'rgba(255,255,255,0.35)' }}
-                      >
-                        {stat.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="px-8 md:px-12 py-8 space-y-8" style={{ background: 'var(--bg-card)' }}>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {biz.description}
-                </p>
-
-                {/* Services + Integrations */}
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div>
-                    <span
-                      className="font-mono text-[0.6rem] uppercase tracking-[0.15em] block mb-3"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      Services Offered
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {biz.services.map((s) => (
-                        <span
-                          key={s}
-                          className="text-xs font-mono px-3 py-1.5 rounded-full"
-                          style={{
-                            background: `${biz.accent}15`,
-                            color: biz.accent,
-                            border: `1px solid ${biz.accent}30`,
-                          }}
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <span
-                      className="font-mono text-[0.6rem] uppercase tracking-[0.15em] block mb-3"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      0nMCP Integrations
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {biz.integrations.map((i) => (
-                        <span
-                          key={i}
-                          className="text-xs font-mono px-3 py-1.5 rounded-full"
-                          style={{
-                            background: 'rgba(126,217,87,0.08)',
-                            color: '#6EE05A',
-                            border: '1px solid rgba(126,217,87,0.2)',
-                          }}
-                        >
-                          {i}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Testimonial */}
-                {biz.testimonial && (
-                  <blockquote
-                    className="rounded-xl p-6 md:p-8"
-                    style={{
-                      background: `${biz.accent}08`,
-                      borderLeft: `3px solid ${biz.accent}`,
-                    }}
-                  >
-                    <p
-                      className="text-base italic mb-3"
-                      style={{ color: 'var(--text-primary)', lineHeight: 1.7 }}
-                    >
-                      &ldquo;{biz.testimonial.quote}&rdquo;
-                    </p>
-                    <cite className="not-italic">
-                      <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        {biz.testimonial.author}
-                      </span>
-                      <span className="text-xs block mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                        {biz.testimonial.role}
-                      </span>
-                    </cite>
-                  </blockquote>
-                )}
-
-                {/* CTAs */}
-                <div className="flex flex-wrap gap-3">
-                  <a
-                    href={biz.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm no-underline"
-                    style={{ background: biz.accent, color: 'var(--text-primary)' }}
-                  >
-                    Visit {biz.name} &rarr;
-                  </a>
-                  <Link
-                    href="/turn-it-on"
-                    className="btn-accent no-underline text-sm"
-                  >
-                    Get Started with 0nMCP
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Become a Featured Business CTA */}
-          <div
-            className="rounded-xl p-8 text-center"
-            style={{
-              background: 'linear-gradient(135deg, rgba(197,106,87,0.06), rgba(126,217,87,0.04))',
-              border: '1px solid rgba(197,106,87,0.12)',
-            }}
-          >
-            <h3 className="text-lg font-bold mb-2">Want to be featured?</h3>
-            <p className="text-sm mb-5 max-w-md mx-auto" style={{ color: 'var(--text-secondary)' }}>
-              Using 0nMCP to power your business? Get a dedicated showcase on our partners page
-              and show the world what AI orchestration makes possible.
-            </p>
-            <Link href="/community" className="btn-ghost no-underline text-sm">
-              Apply to Be Featured
-            </Link>
+          <div className="space-y-6">
+            {partnerApps.map((app) => (
+              <AppCardComponent key={app.name} app={app} />
+            ))}
           </div>
         </div>
       </section>
@@ -852,14 +595,16 @@ function AppCardComponent({ app }: { app: AppCard }) {
               Details
             </Link>
           )}
-          <a
-            href={app.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-ghost no-underline text-sm"
-          >
-            Visit &rarr;
-          </a>
+          {app.url && (
+            <a
+              href={app.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost no-underline text-sm"
+            >
+              Visit &rarr;
+            </a>
+          )}
         </div>
       </div>
 
@@ -901,7 +646,7 @@ function AppCardComponent({ app }: { app: AppCard }) {
             className="font-mono text-[0.6rem] uppercase tracking-[0.15em] block mb-3"
             style={{ color: 'var(--text-muted)' }}
           >
-            0nMCP Integration
+            {app.integrationLabel || '0nMCP Integration'}
           </span>
           <p
             className="text-sm leading-relaxed"

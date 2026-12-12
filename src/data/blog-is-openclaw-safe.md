@@ -152,7 +152,7 @@ Yes. If you choose to use OpenClaw, you can add 0nMCP as an MCP server to gain a
 
 ### Is 0nMCP open source?
 
-The core 0nMCP server is Source-available and free on npm. Install with `npm install -g 0nmcp` or run instantly with `npx 0nmcp@latest`. The business dashboard (0nCore) is a commercial product starting at $80/month.
+The core 0nMCP server is Source-available and free on npm. Install with `npm install -g 0nmcp` or run instantly with `npx 0nmcp@latest`. The business dashboard (0nCore) is a commercial product starting at $80/month. It does not include a CRM account.
 
 ### How does 0nMCP handle credential security?
 
@@ -180,7 +180,7 @@ One controls your lights. The other runs your business. Securely.
 
 **Install 0nMCP:** `npx 0nmcp@latest`
 
-**Business Dashboard:** [0ncore.com](https://0ncore.com) — starts at $80/month
+**Business Dashboard:** [0ncore.com](https://0ncore.com) — starts at $80/month, no CRM account included
 
 **Compare:** [0nMCP vs OpenClaw](https://0nmcp.com/compare/0nmcp-vs-openclaw) — 22 categories, real numbers
 

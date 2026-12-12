@@ -73,6 +73,9 @@ export default function CalendarView() {
       const res = await fetch(`/api/console/crm/calendar?${params}`)
       if (!res.ok) throw new Error(`Failed to fetch calendar (${res.status})`)
       const data: CalendarResponse = await res.json()
+      // No CRM this account may use: show "Connect the CRM you already have" instead of an error.
+      const gate = data as unknown as { planRequired?: boolean; message?: string }
+      if (gate.planRequired && gate.message) setError(gate.message)
       setAppointments(data.appointments || [])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load calendar')

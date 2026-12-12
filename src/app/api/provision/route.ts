@@ -2,6 +2,14 @@
 // Called by rocketclients.com signup webhook when a new client account is created.
 // Auth: x-provision-secret header matching PROVISION_SECRET env var.
 //
+// Caller contract (owner ruling 2026-12-12, "free app, paid CRM"): a CRM
+// sub-account is created only for a client on an ACTIVE paid subscription of
+// $97/mo or more — never at the start of a free trial or for a free tier.
+// The plan NAME is not trusted (a trial can carry any name): the caller must
+// send `stripeSubscriptionId`, and this route asks Stripe that the subscription
+// is `active` (not trialing) and at least $97/mo after discounts. Anything else
+// is a 403 with the reason, never silent. Stripe errors fail closed.
+//
 // Body:
 // {
 //   "clientName":  "Acme Roofing",
@@ -13,11 +21,13 @@
 //   "zip":         "15222",
 //   "website":     "https://acme.com",
 //   "brandColor":  "#6EE05A",
-//   "plan":        "standard"
+//   "plan":        "standard",
+//   "stripeSubscriptionId": "sub_..."
 // }
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient }              from '@supabase/supabase-js'
+import { subscriptionQualifiesForCrm } from '@/lib/crm-eligibility'
 
 const API_BASE    = 'https://services.leadconnectorhq.com'
 const API_VERSION = '2021-07-28'
@@ -46,10 +56,28 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   const body = await req.json()
-  const { clientName, email, phone, address, city, state, zip, website, brandColor, plan } = body
+  const { clientName, email, phone, address, city, state, zip, website, brandColor, plan, stripeSubscriptionId } = body
 
   if (!clientName || !email) {
     return NextResponse.json({ error: 'clientName and email required' }, { status: 400 })
+  }
+
+  if (typeof plan !== 'string' || !plan.trim()) {
+    return NextResponse.json({ error: 'plan required: a CRM sub-account is created only for an active plan of $97/mo or more' }, { status: 403 })
+  }
+  if (/free|trial|none/i.test(plan)) {
+    return NextResponse.json({ error: `plan "${plan}" does not include a CRM sub-account (requires an active plan of $97/mo or more)` }, { status: 403 })
+  }
+  if (typeof stripeSubscriptionId !== 'string' || !stripeSubscriptionId.startsWith('sub_')) {
+    return NextResponse.json({ error: 'stripeSubscriptionId required: a CRM sub-account is created only for an active Stripe subscription of $97/mo or more' }, { status: 403 })
+  }
+  const sub = await subscriptionQualifiesForCrm(stripeSubscriptionId)
+  if (!sub.ok) {
+    console.warn(`[provision] refused CRM sub-account for ${email}: subscription ${stripeSubscriptionId} status=${sub.status ?? 'unreadable'} monthlyUsd=${sub.monthlyUsd ?? 'unknown'}`)
+    return NextResponse.json({
+      error: 'subscription does not include a CRM sub-account (requires an active, non-trial subscription of $97/mo or more)',
+      status: sub.status ?? null,
+    }, { status: 403 })
   }
 
   try {
@@ -89,7 +117,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       location_id: locationId,
       company_id:  companyId,
       agency_name: clientName,
-      plan:        plan ?? 'standard',
+      plan,
       is_active:   true,
     }, { onConflict: 'location_id' })
 
@@ -109,7 +137,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         tags:         ['rocketclients-signup', 'add0n-installed'],
         customFields: [
           { key: 'brand_color',  value: brandColor ?? '#6EE05A' },
-          { key: 'client_plan',  value: plan ?? 'standard' },
+          { key: 'client_plan',  value: plan },
         ],
       }),
     })
@@ -144,7 +172,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       locationId,
       companyId,
       contactId:  contactId ?? null,
-      plan:       plan ?? 'standard',
+      plan,
       message:    `Add0n provisioned for ${clientName}`,
     })
 

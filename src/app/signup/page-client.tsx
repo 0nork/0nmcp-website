@@ -68,7 +68,7 @@ function SignupForm() {
       <div className="login-on-form">
         <div className="login-on-form-inner">
           <h1 className="text-2xl font-bold text-[#1a2c27] mb-1">Create your account</h1>
-          <p className="text-[#5b6b62] text-sm mb-6">Free tier. No credit card required.</p>
+          <p className="text-[#5b6b62] text-sm mb-6">Free tier. No credit card required. Does not include a CRM account.</p>
 
           <OAuthButtons mode="signup" />
 

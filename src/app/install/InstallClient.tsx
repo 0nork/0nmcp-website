@@ -220,7 +220,7 @@ const FAQ = [
   },
   {
     q: 'What does this cost?',
-    a: 'The orchestrator is source-available (BSL-1.1); free to use. Some marketplace apps cost ~$0.01 per execution. The 0nCore dashboard subscription starts at $80/mo for everything bundled — voice AI, course generator, all 106 services pre-wired.',
+    a: 'The orchestrator is source-available (BSL-1.1); free to use. Some marketplace apps cost ~$0.01 per execution. The 0nCore dashboard subscription starts at $80/mo for everything bundled — voice AI, course generator, all 106 services pre-wired. It does not include a CRM account.',
   },
   {
     q: 'Is my data private?',
@@ -389,7 +389,7 @@ export default function InstallClient() {
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button asChild size="lg" className="h-12 px-8 text-base font-bold">
                 <a href="https://0ncore.com" target="_blank" rel="noopener">
-                  Try 0nCore — Free
+                  Explore 0nCore
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </a>
               </Button>

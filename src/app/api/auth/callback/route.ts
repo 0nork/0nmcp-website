@@ -28,7 +28,9 @@ export async function GET(request: NextRequest) {
           const provider = user.app_metadata?.provider || 'email'
           const meta = user.user_metadata || {}
 
-          // Auto-provision CRM sub-account for EVERY new user (non-blocking)
+          // CRM sub-account ONLY for accounts on a $97+/mo plan (or owner/admin).
+          // Free sign-ups get the app layer, never their own sub-account —
+          // provisionUser() checks the plan before any CRM call (non-blocking).
           autoProvisionCrm(user.id, user.email || '', meta).catch(() => {})
 
           // Create Stripe customer if not already created (non-blocking)
@@ -218,9 +220,10 @@ async function ensureStripeCustomer(userId: string, email: string, meta: Record<
 }
 
 /**
- * Auto-provision CRM sub-account for every new user on signup.
- * NEVER throws — failures are logged and queued for retry.
- * Non-blocking — runs in background, failures don't block auth.
+ * Provision a CRM sub-account at sign-in — only when the account is on an active
+ * plan of $97/mo or more (or is the owner / an admin). provisionUser() enforces
+ * the plan gate itself; a free account returns planRequired and nothing is created.
+ * NEVER throws — failures are logged. Non-blocking — failures don't block auth.
  */
 async function autoProvisionCrm(userId: string, email: string, meta: Record<string, unknown>) {
   try {
@@ -234,6 +237,8 @@ async function autoProvisionCrm(userId: string, email: string, meta: Record<stri
     const result = await provisionUser({ userId, email, fullName, company })
     if (result.success) {
       console.log(`[auth] CRM auto-provisioned for ${email} → location: ${result.locationId}`)
+    } else if (result.planRequired) {
+      // Free / sub-$97 account: no CRM sub-account by design.
     } else {
       console.error(`[auth] CRM provision returned error for ${email}: ${result.error}`)
       // provisionUser already queues to crm_provision_queue on failure

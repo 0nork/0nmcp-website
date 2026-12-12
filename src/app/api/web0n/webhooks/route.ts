@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
           })
           .eq('id', depositProject.id)
 
-        // Fire deposit-paid automation (opportunity stage + sub-account creation)
+        // Fire deposit-paid automation (opportunity stage; a build creates no CRM sub-account)
         runDepositPaidAutomation(depositProject.id, supabase).catch(err =>
           console.error('[web0n] Deposit automation failed:', err)
         )

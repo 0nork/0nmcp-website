@@ -9,6 +9,8 @@ export const dynamic = 'force-dynamic'
  *
  * Manually trigger CRM sub-account provisioning for the current user.
  * Idempotent — returns existing account if already provisioned.
+ * Only an account on a $97+/mo plan (or owner/admin) gets a new sub-account;
+ * anyone else gets a plain answer telling them how to get a CRM, not an error.
  */
 export async function POST() {
   const supabase = await createSupabaseServer()
@@ -50,6 +52,15 @@ export async function POST() {
     fullName: profile.full_name || '',
     company: profile.company || '',
   })
+
+  if (result.planRequired) {
+    return NextResponse.json({
+      provisioned: false,
+      planRequired: true,
+      message: result.error,
+      connectUrl: '/vault',
+    })
+  }
 
   if (!result.success) {
     return NextResponse.json({ error: result.error }, { status: 500 })

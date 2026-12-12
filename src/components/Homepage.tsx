@@ -278,7 +278,7 @@ const FAQ = [
   },
   {
     q: 'Is 0nMCP free?',
-    a: 'The core orchestrator is Source-available and free forever. You can self-host it with no cost. Marketplace executions cost $0.01 each, and the 0nCore dashboard starts at $80/mo.',
+    a: 'The core orchestrator is Source-available and free forever. You can self-host it with no cost. Marketplace executions cost $0.01 each, and the 0nCore dashboard starts at $80/mo. It does not include a CRM account.',
   },
   {
     q: 'How is this different from Zapier or n8n?',
@@ -381,7 +381,7 @@ export default function Homepage() {
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
               <Button asChild size="lg" className="h-12 px-7 text-base font-bold">
                 <a href="https://0ncore.com" target="_blank" rel="noopener">
-                  Try 0nCore — Free
+                  Explore 0nCore
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </a>
               </Button>
@@ -628,7 +628,7 @@ export default function Homepage() {
               </p>
               <Button asChild size="lg" className="h-12 px-8 text-base font-bold">
                 <a href="https://0ncore.com" target="_blank" rel="noopener">
-                  Open 0nCore Free
+                  Open 0nCore
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </a>
               </Button>
@@ -793,7 +793,7 @@ export default function Homepage() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Button asChild size="lg" className="h-12 px-7">
                 <a href="https://0ncore.com" target="_blank" rel="noopener">
-                  Open 0nCore — Free
+                  Open 0nCore
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </a>
               </Button>

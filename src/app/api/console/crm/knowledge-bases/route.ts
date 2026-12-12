@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { getUserCrmConfig, getCrmHeaders, CRM_BASE } from '@/lib/crm/config'
+import { getUserCrmConfig, getCrmHeaders, CRM_BASE, isPlanRequired, crmPlanRequiredResponse } from '@/lib/crm/config'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,6 +27,7 @@ export async function GET() {
   if (!config) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  if (isPlanRequired(config)) return crmPlanRequiredResponse(config, { knowledgeBases: [] })
 
   const params = new URLSearchParams({
     locationId: config.locationId,
@@ -72,6 +73,7 @@ export async function POST(request: NextRequest) {
   if (!config) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  if (isPlanRequired(config)) return crmPlanRequiredResponse(config)
 
   let body: Record<string, unknown>
   try {

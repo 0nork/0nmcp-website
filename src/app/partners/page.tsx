@@ -87,7 +87,7 @@ const coreApps: AppCard[] = [
       'Describe your website, deploy it live. AI generates pages, components, and content — all backed by 0nMCP services for forms, analytics, CRM sync, and more.',
     features: [
       'AI page generation from natural language',
-      'Built-in CRM form integration',
+      'Forms that send leads to a CRM you already have',
       'SEO optimization powered by AI',
       'Template marketplace',
       'Automatic Vercel deployment',
@@ -130,7 +130,7 @@ const familyApps: AppCard[] = [
     tagline: 'The CRM Power Suite',
     url: 'https://rocketadd.com',
     description:
-      'A suite of 50+ modular CRM enhancements — AI course generation, RocketFlow automation, client portals, appointment scheduling, and more. The most comprehensive CRM enhancement platform available.',
+      'A suite of 50+ modular CRM enhancements — AI course generation, RocketFlow automation, client portals, appointment scheduling, and more.',
     features: [
       '50+ modular CRM tools (Mods)',
       'RocketFlow — visual automation builder',
@@ -140,7 +140,7 @@ const familyApps: AppCard[] = [
       'API Connections hub',
     ],
     integration:
-      '0nMCP includes 245 CRM tools across 12 modules. Rocket+ users can orchestrate contacts, calendars, opportunities, invoices, conversations, and more — all through 0nMCP. Connect your Rocket+ API key and instantly unlock every CRM endpoint.',
+      '0nMCP includes 245 CRM tools across 12 modules. Rocket+ users can orchestrate contacts, calendars, opportunities, invoices, conversations, and more — all through 0nMCP. Connect your Rocket+ API key to use them.',
     color: '#ff6b35',
     badge: 'Ecosystem',
     status: 'Live',
@@ -150,7 +150,7 @@ const familyApps: AppCard[] = [
     tagline: 'All-Access CRM Capability Hub',
     url: 'https://rocketclients.com',
     description:
-      'The gateway to the full CRM experience. RocketCRM at rocketclients.com gives you all-access capability — contacts, pipelines, workflows, invoicing, calendars, social posting, and 245 API endpoints ready for 0nMCP.',
+      'The gateway to the full CRM experience. RocketCRM at rocketclients.com gives you all-access capability — contacts, pipelines, workflows, invoicing, calendars, social posting, and 245 API endpoints ready for 0nMCP. Plans start at $97/mo.',
     features: [
       'Full CRM access — contacts, deals, pipelines',
       'Workflow automation engine',
@@ -478,7 +478,7 @@ export default function PartnersPage() {
               >
                 RocketCRM gives you all-access CRM capability — 245 API endpoints ready for 0nMCP
                 automation. Contacts, pipelines, calendars, invoicing, email, SMS, social media,
-                and more. Sign up, grab your API key, and you&apos;re connected.
+                and more. Plans start at $97/mo. Sign up, grab your API key, and you&apos;re connected.
               </p>
               <div className="flex gap-4 flex-wrap">
                 <a
@@ -534,7 +534,7 @@ export default function PartnersPage() {
                 rel="noopener noreferrer"
                 className="btn-ghost no-underline"
               >
-                Open 0nCore Free
+                Open 0nCore
               </a>
             </div>
           </div>

@@ -52,7 +52,7 @@ const ENGINE = [
 
 const WHITELABEL = [
   { icon: Sparkles, t: 'Agency Copilot', d: 'Your operators describe an outcome in plain English and it happens across every client account. Under your logo, on your domain.' },
-  { icon: Boxes, t: 'US-based agency CRM', d: 'Contacts, pipelines, conversations, calendars and billing — the whole operating layer, white-labelled, with the AI already wired into it.' },
+  { icon: Boxes, t: 'US-based agency CRM', d: 'Contacts, pipelines, conversations, calendars and billing — the whole operating layer, white-labelled, with the AI already wired into it. CRM accounts start at $97/mo and are not part of any free plan.' },
   { icon: Rocket, t: 'Client portals that sell the retainer', d: 'Every client sees what you did for them this week, in sentences. Invisible work is the work that gets cancelled.' },
   { icon: Wrench, t: 'Ship what you already promised', d: 'Most of what your half-built app needs already exists here. The job is usually connecting it, not building it again.' },
 ]

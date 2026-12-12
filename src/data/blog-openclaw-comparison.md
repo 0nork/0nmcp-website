@@ -30,7 +30,7 @@ Here's the comparison. No spin. Just numbers.
 | SMS / texting | ❌ None | ✅ **Twilio, CRM native SMS** |
 | Invoice & payments | ❌ None | ✅ **Stripe, CRM invoices, payment tracking** |
 | Appointment booking | ❌ Basic calendar read | ✅ **Calendar management, booking, reminders, no-show recovery** |
-| Contact management | ❌ None | ✅ **Full CRM with tags, custom fields, segmentation** |
+| Contact management | ❌ None | ✅ **Works with your own CRM: tags, custom fields, segmentation** |
 | Lead scoring | ❌ None | ✅ **AI-powered lead scoring with automatic routing** |
 | Social media posting | ❌ Basic Twitter post | ✅ **Multi-platform: Facebook, Instagram, LinkedIn, Google Business** |
 | Domain management | ❌ None | ✅ **Search, register, DNS auto-config** |
@@ -146,12 +146,12 @@ And yes — **0nMCP works inside OpenClaw too.** If you're already using OpenCla
 
 **OpenClaw**: Free, open source. You provide your own API keys. No support. No CRM integration. No business tools. Great for hobbyists and developers who want to tinker.
 
-**0nMCP**: Free and open source on npm. The core MCP server costs nothing. 0nCore (the business dashboard) starts at $80/mo with everything included — AI agent, CRM, automations, voice AI, course generator, domain management.
+**0nMCP**: Free and open source on npm. The core MCP server costs nothing. 0nCore (the business dashboard) starts at $80/mo — AI agent, automations, voice AI, course generator, domain management. It does not include a CRM account.
 
 | Tier | Price | What You Get |
 |------|-------|-------------|
 | **0nMCP (npm)** | Free | 1,598+ tools, 106 services, MCP server |
-| **0nCore Starter** | $80/mo | Full CRM dashboard, 5 automations, AI agent |
+| **0nCore Starter** | $80/mo | Dashboard, 5 automations, AI agent (no CRM account) |
 | **0nCore Pro** | $180/mo | Voice AI, 25 automations, 10K contacts |
 | **0nCore Agency** | $380/mo | White-label, unlimited, API access |
 
@@ -191,7 +191,6 @@ Stop building workflows. Start describing outcomes.
 
 → Install: `npx 0nmcp@latest`
 → Dashboard: [0ncore.com](https://0ncore.com)
-→ CRM App: [Install from marketplace](https://marketplace.gohighlevel.com/oauth/chooselocation?response_type=code&client_id=69c762225a31e1cd2f28dd4c-mn9wyk9o&version_id=69c762225a31e1cd2f28dd4c)
 → GitHub: [0nork/0nMCP](https://github.com/0nork/0nMCP)
 → npm: [0nmcp](https://www.npmjs.com/package/0nmcp)
 

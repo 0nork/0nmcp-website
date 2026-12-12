@@ -52,7 +52,7 @@ const AI_PLATFORMS = [
 
 const APPS = [
   { id: 'ongpt', name: '0nGPT', desc: 'Use 0nMCP tools inside ChatGPT. OAuth 2.1, PKCE, branded widget. The first 0nMCP app integration.', icon: 'GPT', color: '#10a37f', badge: 'FEATURED', href: '/downloads/ongpt' },
-  { id: 'oncore', name: '0nCore Dashboard', desc: 'Full CRM dashboard — AI automation, voice AI, courses, domains, pipeline. The business OS.', icon: '0C', color: '#6EE05A', badge: 'PRE-ORDER', href: '/signup' },
+  { id: 'oncore', name: '0nCore Dashboard', desc: 'AI dashboard — automation, voice AI, courses, domains. Connects to a CRM you already have.', icon: '0C', color: '#6EE05A', badge: 'PRE-ORDER', href: '/signup' },
   { id: 'defender', name: '0nDefender', desc: 'Patent intelligence & competitive monitoring. Daily scans. 4 threat vectors.', icon: '0D', color: '#ef4444', badge: 'ADMIN', href: '/admin/patent-intel' },
   { id: 'cloudconvert', name: 'CloudConvert', desc: '200+ format file conversion via natural language. PDF, DOCX, MP4, PNG.', icon: 'CC', color: '#e74430', href: '/integrations' },
   { id: 'linkedin', name: 'LinkedIn Suite', desc: '50 endpoints — ads, org pages, social posting, analytics, certifications.', icon: 'LI', color: '#0A66C2', href: '/console/linkedin' },

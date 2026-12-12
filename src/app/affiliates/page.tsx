@@ -40,7 +40,7 @@ const steps = [
 ]
 
 const earnings = [
-  { plan: 'Starter ($80/mo)', monthly: '$24', annual: '$288' },
+  { plan: 'Starter ($80/mo, no CRM account)', monthly: '$24', annual: '$288' },
   { plan: 'Pro ($180/mo)', monthly: '$54', annual: '$648' },
   { plan: 'Agency ($380/mo)', monthly: '$114', annual: '$1,368' },
 ]

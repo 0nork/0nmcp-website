@@ -5,7 +5,7 @@ import Link from 'next/link'
 const metadataBase: Metadata = {
   title: '0nFAM — VIP Access to 0nMCP | Full Access, Zero Cost',
   description:
-    'Join the 0nFAM — the inner circle of 0nMCP. Full console access, CRM sub-account, all add-ons, AI agent, lifetime membership. By invitation only.',
+    'Join the 0nFAM — the inner circle of 0nMCP. Full console access, all add-ons, AI agent, lifetime membership. By invitation only. Does not include a CRM account.',
   openGraph: {
     title: '0nFAM — VIP Access',
     description: 'The inner circle of 0nMCP.',
@@ -44,7 +44,7 @@ const jsonLd = {
         price: '0',
         priceCurrency: 'USD',
         availability: 'https://schema.org/LimitedAvailability',
-        description: 'By invitation only. Free lifetime access.',
+        description: 'By invitation only. Free lifetime access to the 0nMCP console. Does not include a CRM account.',
       },
     },
   ],
@@ -64,18 +64,6 @@ const features = [
         <rect x="8" y="18" width="10" height="2" rx="1" fill="#7ed957" opacity="0.6" />
         <rect x="8" y="23" width="16" height="2" rx="1" fill="#7ed957" opacity="0.4" />
         <rect x="8" y="28" width="7" height="1" rx="0.5" fill="#14b6a6" opacity="0.5" />
-      </svg>
-    ),
-  },
-  {
-    title: 'CRM Sub-Account',
-    desc: 'Your own CRM with AI agent, knowledge base, custom branding, and full pipeline.',
-    icon: (
-      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="14" r="6" stroke="#7ed957" strokeWidth="2" fill="none" />
-        <path d="M8 34c0-6.627 5.373-12 12-12s12 5.373 12 12" stroke="#7ed957" strokeWidth="2" fill="none" />
-        <circle cx="30" cy="28" r="6" fill="#0d1117" stroke="#14b6a6" strokeWidth="2" />
-        <path d="M28 28h4M30 26v4" stroke="#14b6a6" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -134,7 +122,7 @@ const tiers = [
   {
     name: 'FAM',
     tagline: 'Friends & Family',
-    desc: 'Full access, free forever. For the people closest to 0nMCP.',
+    desc: 'Full console access, free forever. For the people closest to 0nMCP. Does not include a CRM account.',
     cta: 'Request Invite',
     href: '/signup',
     accent: '#7ed957',
@@ -173,12 +161,12 @@ const steps = [
   {
     num: '02',
     title: 'Sign Up',
-    desc: 'Create your account. Everything auto-provisions in seconds — console, CRM, AI agent, all add-ons.',
+    desc: 'Create your account. Everything auto-provisions in seconds — console, AI agent, all add-ons.',
   },
   {
     num: '03',
     title: 'You are In',
-    desc: 'Full console, CRM sub-account, AI agent, every add-on, forever. No limits. No invoices.',
+    desc: 'Full console, AI agent, every add-on, forever. No limits. No invoices. Does not include a CRM account.',
   },
 ]
 
@@ -190,6 +178,10 @@ const faqs = [
   {
     q: 'Is it really free?',
     a: 'Yes. 0nFAM members pay nothing. Ever. No hidden fees, no trial periods, no credit card required.',
+  },
+  {
+    q: 'Does 0nFAM include a CRM account?',
+    a: 'No. 0nFAM covers the 0nMCP console, add-ons and AI agent. It does not include a CRM account. You can connect a CRM you already have.',
   },
   {
     q: 'What is the catch?',

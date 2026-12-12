@@ -13,6 +13,7 @@ import { createSupabaseServer } from '@/lib/supabase/server'
 import { executeAction, EXECUTION_TOOLS } from '@/lib/execution-engine'
 import { getUserCredentials } from '@/lib/vault-bridge'
 import { resolveAuth } from '@/lib/token-auth'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -74,8 +75,10 @@ export async function POST(request: NextRequest) {
   // Decrypt user's vault credentials for execution
   const userCredentials = await getUserCredentials(userId)
 
-  // Execute the action for real — user vault keys take priority, env vars as fallback
-  const result = await executeAction(action, params || {}, userId, userCredentials)
+  // Execute the action for real with the user's vault keys
+  // The user's vault keys only. The platform's own keys (env) back the owner /
+  // an admin, never another account (fixed 2026-12-12).
+  const result = await executeAction(action, params || {}, userId, userCredentials, { platformCredentials: await isOwnerOrAdmin(userId) })
 
   return NextResponse.json(result, {
     status: result.success ? 200 : 500,

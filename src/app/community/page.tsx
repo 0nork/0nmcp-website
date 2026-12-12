@@ -240,7 +240,7 @@ export default function CommunityPage() {
                 title: 'Star the Repo',
                 desc: 'It takes 2 seconds and helps more than you think. Stars unlock new capabilities on the roadmap.',
                 link: 'https://0ncore.com',
-                cta: 'Try 0nCore Free',
+                cta: 'Explore 0nCore',
               },
               {
                 title: 'Sponsor',
@@ -512,7 +512,7 @@ export default function CommunityPage() {
               rel="noopener noreferrer"
               className="btn-ghost no-underline"
             >
-              Try 0nCore Free
+              Explore 0nCore
             </a>
           </div>
         </div>

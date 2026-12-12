@@ -102,13 +102,13 @@ export const SVC: Record<string, ServiceConfig> = {
 
   // ─── CRM / Sales ───────────────────────────────────────────
   crm: {
-    l: "Rocket+", logo: "rocketplus", c: "#ff6b35", cat: "crm", pri: 5, docs: "https://highlevel.stoplight.io/docs/integrations/", apiVer: "2021-07-28", stableScopes: ["contact.firstName", "contact.lastName", "contact.email", "contact.phone", "opportunity.name", "opportunity.monetaryValue", "pipeline.name", "pipeline.stages"],
+    l: "Rocket+", logo: "rocketplus", c: "#ff6b35", cat: "crm", pri: 5, apiVer: "2021-07-28", stableScopes: ["contact.firstName", "contact.lastName", "contact.email", "contact.phone", "opportunity.name", "opportunity.monetaryValue", "pipeline.name", "pipeline.stages"],
     d: "All-in-one CRM for contacts, pipelines, workflows, calendars, invoicing, and automation. 245 tools.",
     cap: ["Contacts", "Pipelines", "Workflows", "Calendar", "Invoicing", "SMS/Email", "Opportunities", "50+ Webhooks"],
     f: [
-      { k: "client_id", lb: "Client ID", ph: "690ffe...", h: "Marketplace app ID", lk: "https://marketplace.gohighlevel.com/apps", ll: "Marketplace > My Apps > Settings", t: "simple", step: 1, req: true, guide: "Go to marketplace.gohighlevel.com/apps. Sign in, click 'My Apps', select your app, and copy the Client ID from Settings." },
-      { k: "client_secret", lb: "Client Secret", ph: "xxxx-xxxx", s: true, h: "OAuth secret", lk: "https://marketplace.gohighlevel.com/apps", ll: "My Apps > Settings > Secret", t: "simple", step: 2, req: true, guide: "On the same app settings page, find and copy the Client Secret." },
-      { k: "location_id", lb: "Location ID", ph: "ve9EPM...", h: "Sub-account ID", lk: "https://marketplace.gohighlevel.com/docs/Authorization/PrivateIntegrationsToken/", ll: "Settings > Business Profile > Location ID", t: "simple", step: 3, req: true, guide: "In your CRM account, go to Settings > Business Profile. Your Location ID is displayed there (starts with 've9')." },
+      { k: "client_id", lb: "Client ID", ph: "690ffe...", h: "Marketplace app ID", lk: "#", ll: "Marketplace > My Apps > Settings", t: "simple", step: 1, req: true, guide: "In your CRM's marketplace, sign in, click 'My Apps', select your app, and copy the Client ID from Settings." },
+      { k: "client_secret", lb: "Client Secret", ph: "xxxx-xxxx", s: true, h: "OAuth secret", lk: "#", ll: "My Apps > Settings > Secret", t: "simple", step: 2, req: true, guide: "On the same app settings page, find and copy the Client Secret." },
+      { k: "location_id", lb: "Location ID", ph: "ve9EPM...", h: "Sub-account ID", lk: "#", ll: "Settings > Business Profile > Location ID", t: "simple", step: 3, req: true, guide: "In your CRM account, go to Settings > Business Profile. Your Location ID is displayed there (starts with 've9')." },
     ],
   },
   hubspot: {
@@ -756,8 +756,8 @@ export const SVC: Record<string, ServiceConfig> = {
     d: "White-label CRM with funnels, websites, email/SMS, pipelines, calendars, workflows, reputation, memberships, invoicing, and blogging.",
     cap: ["CRM", "Funnels", "Landing Pages", "Email Marketing", "SMS", "Pipelines", "Calendars", "Workflows", "Reputation Management", "Memberships", "Surveys", "Invoicing", "Blogging"],
     f: [
-      { k: "api_key", lb: "API Key", ph: "eyJhbGciOi...", s: true, h: "Agency or Location level API key", lk: "https://marketplace.gohighlevel.com/", ll: "Settings > Business Profile > API Key", t: "simple", step: 1, req: true, guide: "Sign in to your CRM account. Go to Settings > Business Profile. Copy the API Key (starts with eyJ)." },
-      { k: "location_id", lb: "Location ID", ph: "ve9EPM...", h: "Sub-account Location ID", lk: "https://marketplace.gohighlevel.com/", ll: "Settings > Business Profile > Location ID", t: "simple", step: 2, req: true, guide: "On the same Business Profile page, copy the Location ID for your sub-account (starts with ve9)." },
+      { k: "api_key", lb: "API Key", ph: "eyJhbGciOi...", s: true, h: "Agency or Location level API key", lk: "#", ll: "Settings > Business Profile > API Key", t: "simple", step: 1, req: true, guide: "Sign in to your CRM account. Go to Settings > Business Profile. Copy the API Key (starts with eyJ)." },
+      { k: "location_id", lb: "Location ID", ph: "ve9EPM...", h: "Sub-account Location ID", lk: "#", ll: "Settings > Business Profile > Location ID", t: "simple", step: 2, req: true, guide: "On the same Business Profile page, copy the Location ID for your sub-account (starts with ve9)." },
     ],
   },
 

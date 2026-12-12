@@ -312,7 +312,7 @@ export default function CapabilitiesPage() {
 
             <div className="hero-ctas">
               <Link href="https://0ncore.com" className="hero-cta-primary" target="_blank" rel="noopener noreferrer">
-                Try 0nCore Free
+                Explore 0nCore
               </Link>
               <Link href="/library" className="hero-cta-secondary">
                 See the component library
@@ -601,7 +601,7 @@ export default function CapabilitiesPage() {
           </p>
           <div className="hero-ctas" style={{ justifyContent: 'center' }}>
             <Link href="https://0ncore.com" className="hero-cta-primary" target="_blank" rel="noopener noreferrer">
-              Try 0nCore Free
+              Explore 0nCore
             </Link>
             <Link href="/library" className="hero-cta-secondary">
               Explore the component library

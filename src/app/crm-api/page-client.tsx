@@ -197,18 +197,13 @@ const categories = [
 
 const painPoints = [
   {
-    title: 'Limited API Coverage',
-    desc: 'Your CRM has hundreds of features but the public API only covers a fraction. Want to manage courses via API? Social comments? Workflow toggles? Good luck.',
-    color: '#ef4444',
-  },
-  {
     title: 'Complex Authentication',
     desc: 'OAuth tokens, PIT keys, refresh logic, scope management — just getting authenticated is a weekend project.',
     color: '#f59e0b',
   },
   {
     title: 'No AI Integration',
-    desc: 'You want Claude or GPT to manage your CRM? The API was not built for AI agents. Until now.',
+    desc: 'You want Claude or GPT to manage your CRM? An AI agent needs tools it can call.',
     color: '#8b5cf6',
   },
   {
@@ -251,7 +246,6 @@ const faqItems = [
 ]
 
 const comparisonRows = [
-  { label: 'CRM API endpoints covered', diy: '~30', onmcp: '245' },
   { label: 'Authentication handling', diy: 'Manual OAuth + refresh', onmcp: 'Automatic' },
   { label: 'AI integration', diy: 'Build from scratch', onmcp: 'Built-in (Claude, GPT)' },
   { label: 'Error handling', diy: 'Per-endpoint', onmcp: 'Universal' },
@@ -359,13 +353,13 @@ export default function CrmApiPage() {
         name: '0nMCP CRM API Integration',
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Cross-platform',
-        description: 'Unlock every CRM API endpoint through one platform. 245 tools across contacts, pipelines, conversations, invoices, social media, and more.',
+        description: 'Use your own CRM from AI through one platform. 245 tools across contacts, pipelines, conversations, invoices, social media, and more. Requires your own CRM account; does not include one.',
         url: 'https://www.0nmcp.com/crm-api',
         offers: {
           '@type': 'Offer',
           price: '0',
           priceCurrency: 'USD',
-          description: 'Free tier includes 100 Sparks',
+          description: 'Free tier includes 100 Sparks. Requires your own CRM account; does not include one.',
         },
         author: {
           '@type': 'Organization',
@@ -425,17 +419,16 @@ export default function CrmApiPage() {
           </div>
 
           <h1 className="text-[clamp(2.25rem,6vw,4.25rem)] font-extrabold tracking-[-0.03em] leading-[1.05] m-0 mb-5 max-w-[800px] relative">
-            Every CRM API Endpoint.{' '}
+            {totalTools} CRM Tools.{' '}
             <span className="bg-gradient-to-br from-[#6EE05A] to-[#4CAF3D] bg-clip-text text-transparent" style={{ WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               One Platform.
-            </span>{' '}
-            Zero Limitations.
+            </span>
           </h1>
 
           <p className="text-[clamp(1rem,2vw,1.25rem)] text-white/55 mb-10 max-w-[640px] leading-relaxed relative">
-            Your CRM has {totalTools} API endpoints. Most users can access 10. 0nMCP unlocks all of
-            them — contacts, pipelines, conversations, calendars, invoices, social posting, courses,
-            and {totalTools - 10}+ more — through one natural language interface.
+            0nMCP gives your AI {totalTools} tools for the CRM you already have — contacts, pipelines,
+            conversations, calendars, invoices, social posting, courses, and more — through one natural
+            language interface. Requires your own CRM account; does not include one.
           </p>
 
           <div className="flex gap-4 flex-wrap justify-center relative">
@@ -477,7 +470,7 @@ export default function CrmApiPage() {
               The problem
             </p>
             <h2 className="text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold m-0">
-              The CRM API Problem Everyone Knows
+              Why CRM Automation Stalls
             </h2>
           </div>
 
@@ -710,19 +703,19 @@ export default function CrmApiPage() {
               {
                 name: 'Free', price: '$0', period: 'forever',
                 sparks: '100 Sparks', desc: 'Try everything — no credit card required',
-                features: ['100 Sparks included', 'All 245 CRM tools', 'Natural language interface', 'Community support'],
+                features: ['100 Sparks included', 'All 245 CRM tools', 'Natural language interface', 'Community support', 'Requires your own CRM account; does not include one'],
                 highlight: false,
               },
               {
                 name: 'Supporter', price: '$9', period: '/mo',
                 sparks: '1,000 Sparks', desc: 'For power users who automate daily',
-                features: ['1,000 Sparks/month', 'All 245 CRM tools', 'MCP protocol access', 'Priority support', 'Usage dashboard'],
+                features: ['1,000 Sparks/month', 'All 245 CRM tools', 'MCP protocol access', 'Priority support', 'Usage dashboard', 'Requires your own CRM account; does not include one'],
                 highlight: false,
               },
               {
                 name: 'Builder', price: '$29', period: '/mo',
                 sparks: '5,000 Sparks', desc: 'For agencies and teams building at scale',
-                features: ['5,000 Sparks/month', 'All 245 CRM tools', 'MCP + REST API access', 'Multi-location support', 'Dedicated support', 'Custom integrations'],
+                features: ['5,000 Sparks/month', 'All 245 CRM tools', 'MCP + REST API access', 'Dedicated support', 'Custom integrations', 'Requires your own CRM account; does not include one'],
                 highlight: true,
               },
             ].map((plan) => (
@@ -876,13 +869,13 @@ export default function CrmApiPage() {
             }}
           />
           <h2 className="text-[clamp(1.75rem,5vw,2.75rem)] font-extrabold tracking-[-0.02em] m-0 mb-4 relative">
-            Your CRM. Unlimited API Access.{' '}
+            Your CRM. Your AI.{' '}
             <span className="bg-gradient-to-br from-[#6EE05A] to-[#4CAF3D] bg-clip-text text-transparent" style={{ WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               Start Free.
             </span>
           </h2>
           <p className="text-[1.0625rem] text-white/50 mb-10 relative">
-            100 Sparks. No credit card. No commitment.
+            100 Sparks. No credit card. No commitment. Requires your own CRM account.
           </p>
           <Link href="/signup"
             className="inline-flex items-center gap-2 px-12 py-4 rounded-[14px] text-lg font-bold no-underline relative"

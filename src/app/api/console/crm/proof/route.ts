@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { getUserCrmConfig, getCrmHeaders, CRM_BASE } from '@/lib/crm/config'
+import { getUserCrmConfig, getCrmHeaders, CRM_BASE, isPlanRequired, crmPlanRequiredResponse } from '@/lib/crm/config'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +18,7 @@ export async function POST() {
   }
 
   const config = await getUserCrmConfig(supabase)
+  if (config && isPlanRequired(config)) return crmPlanRequiredResponse(config)
   if (!config?.pitToken) {
     return NextResponse.json({ error: 'CRM not connected — no PIT token found' }, { status: 500 })
   }

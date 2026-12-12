@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import WebFactory from '@/components/web0n/WebFactory'
-import LeadJourney from '@/components/web0n/LeadJourney'
 import ExitIntent from '@/components/web0n/ExitIntent'
 import { ScrollReveal, CountUp, RotatingText } from '@/components/web0n/Interactives'
 import GlassTiltCard from '@/components/web0n/GlassTiltCard'
@@ -11,12 +10,12 @@ import GlassTiltCard from '@/components/web0n/GlassTiltCard'
 const metadataBase: Metadata = {
   title: 'web0n — Professional Business Websites Built in 5-7 Days | $1,997 Flat Rate',
   description:
-    'Get a stunning 5-page business website with CRM, online booking, contact forms, SEO, and mobile-responsive design. Human-built, AI-powered. Live in 5-7 business days. $1,997 flat — no monthly fees for the build.',
+    'Get a stunning 5-page business website with online booking, contact forms, SEO, and mobile-responsive design. Human-built, AI-powered. Live in 5-7 business days. $1,997 flat — no monthly fees for the build. Does not include a CRM account.',
   keywords: [
     'web0n', 'business website', 'professional website', 'website design service',
     'small business website', 'affordable web design', 'website in days',
-    'CRM website', 'booking website', 'SEO website', 'mobile responsive website',
-    'flat rate web design', 'quick website builder', 'website with CRM',
+    'booking website', 'SEO website', 'mobile responsive website',
+    'flat rate web design', 'quick website builder',
     'local business website', 'website design', 'web development service',
   ],
   alternates: {
@@ -25,7 +24,7 @@ const metadataBase: Metadata = {
   openGraph: {
     title: 'web0n — Professional Business Websites Built in 5-7 Days',
     description:
-      'Stunning 5-page website with CRM, booking, and SEO. $1,997 flat rate. Human-built, AI-powered. Live in days, not months.',
+      'Stunning 5-page website with booking and SEO. $1,997 flat rate. Human-built, AI-powered. Live in days, not months.',
     url: 'https://web0n.com',
     siteName: 'web0n',
     type: 'website',
@@ -35,7 +34,7 @@ const metadataBase: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'web0n — Professional Business Websites in Days',
-    description: '5-page website with CRM + booking + SEO. $1,997 flat. No monthly fees.',
+    description: '5-page website with booking + SEO. $1,997 flat. No monthly fees. Does not include a CRM account.',
   },
   robots: {
     index: true,
@@ -61,7 +60,7 @@ const SCHEMA = [
     name: 'web0n Professional Website Building Service',
     provider: { '@type': 'Organization', name: 'web0n', url: 'https://web0n.com' },
     serviceType: 'Website Design and Development',
-    description: 'Professional 5-page business website with CRM integration, online booking, contact forms, SEO optimization, and mobile-responsive design. Delivered in 5-7 business days.',
+    description: 'Professional 5-page business website with online booking, contact forms, SEO optimization, and mobile-responsive design. Delivered in 5-7 business days. Does not include a CRM account.',
     areaServed: { '@type': 'Country', name: 'United States' },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
@@ -79,7 +78,7 @@ const SCHEMA = [
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: 'web0n Professional Website Package',
-    description: '5-page professional business website with CRM integration, online booking, contact forms, Google Maps, SEO optimization, and mobile-responsive design.',
+    description: '5-page professional business website with online booking, contact forms, Google Maps, SEO optimization, and mobile-responsive design. Does not include a CRM account.',
     brand: { '@type': 'Brand', name: 'web0n' },
     image: 'https://web0n.com/brand/web0n-logo.png',
     offers: {
@@ -99,8 +98,8 @@ const SCHEMA = [
     estimatedCost: { '@type': 'MonetaryAmount', currency: 'USD', value: '1997' },
     step: [
       { '@type': 'HowToStep', position: 1, name: 'Tell Us About Your Business', text: 'Search your business on Google, auto-fill your information, upload your logo, and choose your brand colors. Takes about 5 minutes.' },
-      { '@type': 'HowToStep', position: 2, name: 'We Build Your Website', text: 'Our team designs and builds your 5-page website with CRM integration, booking system, contact forms, and SEO optimization. Every site is reviewed by a real human.' },
-      { '@type': 'HowToStep', position: 3, name: 'You Launch', text: 'Review your site, request tweaks (2 rounds included), pay the remaining balance, and go live. Your CRM is immediately ready to capture leads.' },
+      { '@type': 'HowToStep', position: 2, name: 'We Build Your Website', text: 'Our team designs and builds your 5-page website with a booking system, contact forms, and SEO optimization. Every site is reviewed by a real human.' },
+      { '@type': 'HowToStep', position: 3, name: 'You Launch', text: 'Review your site, request tweaks (2 rounds included), pay the remaining balance, and go live.' },
     ],
   },
   {
@@ -111,9 +110,9 @@ const SCHEMA = [
       { '@type': 'Question', name: 'What pages are included in a web0n website?', acceptedAnswer: { '@type': 'Answer', text: 'Every web0n website includes 5 professionally designed pages: Home, Services, Contact, Booking, and Pricing. Each page is mobile-responsive and SEO-optimized.' } },
       { '@type': 'Question', name: 'How do web0n payments work?', acceptedAnswer: { '@type': 'Answer', text: 'web0n uses a simple 50/50 payment structure. You pay a $998.50 deposit to start, and the remaining $998.50 before launch. Invoices are sent directly — no credit card forms needed.' } },
       { '@type': 'Question', name: 'Can I make changes after my web0n site is built?', acceptedAnswer: { '@type': 'Answer', text: 'Yes — every web0n website includes 2 rounds of revisions. You can submit revision requests through your client portal and track their progress.' } },
-      { '@type': 'Question', name: 'Do I get a CRM with my web0n website?', acceptedAnswer: { '@type': 'Answer', text: 'Yes — every web0n website includes a starter-tier CRM sub-account with contact management, booking calendar, lead capture forms, and pipeline tracking at no extra cost.' } },
+      { '@type': 'Question', name: 'Do I get a CRM with my web0n website?', acceptedAnswer: { '@type': 'Answer', text: 'No. A web0n website does not include a CRM account.' } },
       { '@type': 'Question', name: 'Are web0n websites mobile-friendly?', acceptedAnswer: { '@type': 'Answer', text: 'Absolutely. Every web0n website is fully responsive and tested across mobile phones, tablets, and desktop computers to ensure a perfect experience on every device.' } },
-      { '@type': 'Question', name: 'What is included in the $1,997 price?', acceptedAnswer: { '@type': 'Answer', text: 'The $1,997 flat rate includes 5 professionally designed pages, mobile-responsive design, SEO optimization, contact forms, Google Maps integration, online booking, a CRM sub-account, and 2 rounds of revisions. No hidden fees.' } },
+      { '@type': 'Question', name: 'What is included in the $1,997 price?', acceptedAnswer: { '@type': 'Answer', text: 'The $1,997 flat rate includes 5 professionally designed pages, mobile-responsive design, SEO optimization, contact forms, Google Maps integration, online booking, and 2 rounds of revisions. No hidden fees. It does not include a CRM account.' } },
       { '@type': 'Question', name: 'Do I need to provide my own hosting?', acceptedAnswer: { '@type': 'Answer', text: 'No. Your web0n website is hosted and maintained as part of the service. You do not need to purchase separate hosting or worry about server management.' } },
     ],
   },
@@ -127,33 +126,23 @@ const SCHEMA = [
 const PAGES = [
   { name: 'Home Page', desc: 'Eye-catching hero section, about your business, customer testimonials, and clear calls-to-action that convert visitors into leads.', g1: '#6EE05A', g2: '#00d4ff' },
   { name: 'Services Page', desc: 'Complete breakdown of everything you offer with descriptions, pricing tiers, and benefit-focused copy that sells.', g1: '#00d4ff', g2: '#a78bfa' },
-  { name: 'Contact Page', desc: 'Professional contact form connected to your CRM, embedded Google Maps, phone number, email, and business hours.', g1: '#a78bfa', g2: '#ff6b9d' },
-  { name: 'Booking Page', desc: 'Online scheduling integrated directly with your CRM calendar — customers book appointments without calling.', g1: '#ff6b9d', g2: '#ffc832' },
+  { name: 'Contact Page', desc: 'Professional contact form, embedded Google Maps, phone number, email, and business hours.', g1: '#a78bfa', g2: '#ff6b9d' },
+  { name: 'Booking Page', desc: 'Online scheduling — customers book appointments without calling.', g1: '#ff6b9d', g2: '#ffc832' },
   { name: 'Pricing Page', desc: 'Clear, organized pricing packages or service menus that help customers understand your value instantly.', g1: '#ffc832', g2: '#6EE05A' },
 ]
 
 const STEPS = [
   { num: '01', title: 'Tell Us About Your Business', desc: 'Search for your business on Google to auto-fill your info. Upload your logo, pick your brand colors, and list your services. Takes about 5 minutes.' },
-  { num: '02', title: 'We Build Your Website', desc: 'Our team designs your 5-page site with CRM integration, booking, forms, and SEO. Every site is reviewed and polished by a real human before you see it.' },
-  { num: '03', title: 'You Review & Launch', desc: 'Preview your site, request tweaks (2 rounds included), pay the balance, and go live. Your CRM starts capturing leads immediately.' },
+  { num: '02', title: 'We Build Your Website', desc: 'Our team designs your 5-page site with booking, forms, and SEO. Every site is reviewed and polished by a real human before you see it.' },
+  { num: '03', title: 'You Review & Launch', desc: 'Preview your site, request tweaks (2 rounds included), pay the balance, and go live.' },
 ]
 
 const FEATURES = [
   { title: 'Live in 5-7 Days', desc: 'Not weeks. Not months. Your professional website is live within one business week.', icon: 'bolt', g1: '#6EE05A', g2: '#00d4ff' },
   { title: 'Human-Reviewed', desc: 'Every site is built with AI assistance and reviewed by a real person for quality and accuracy.', icon: 'eye', g1: '#00d4ff', g2: '#a78bfa' },
-  { title: 'CRM Included', desc: 'Starter-tier CRM with contact management, booking, forms, and pipeline tracking at no extra cost.', icon: 'layers', g1: '#a78bfa', g2: '#ff6b9d' },
   { title: 'SEO-Optimized', desc: 'Built-in search engine optimization so customers can find you on Google from day one.', icon: 'search', g1: '#ff6b9d', g2: '#ffc832' },
   { title: 'Mobile-First', desc: 'Responsive design tested on phones, tablets, and desktops. Perfect on every screen.', icon: 'phone', g1: '#ffc832', g2: '#6EE05A' },
   { title: 'No Hidden Fees', desc: '$1,997 flat rate covers everything. No surprise charges, no monthly build fees.', icon: 'shield', g1: '#00d4ff', g2: '#6EE05A' },
-]
-
-const CRM_DATA = [
-  { title: 'Contact Management', desc: 'Every lead, customer, and interaction organized automatically. Auto-capture from website forms and track the full journey.', g1: '#6EE05A', g2: '#00d4ff' },
-  { title: 'Booking Calendar', desc: 'Customers book appointments directly from your site. Syncs with your schedule and sends automatic reminders.', g1: '#00d4ff', g2: '#a78bfa' },
-  { title: 'Lead Capture Forms', desc: 'Smart forms that collect name, email, phone, and custom fields. Data flows straight into your CRM pipeline.', g1: '#a78bfa', g2: '#ff6b9d' },
-  { title: 'Pipeline Tracking', desc: 'Visual deal pipeline from first contact to closed sale. Know exactly where every opportunity stands.', g1: '#ff6b9d', g2: '#ffc832' },
-  { title: 'Email & SMS', desc: 'Send follow-ups, confirmations, and promotions directly from your CRM. Templates and automations included.', g1: '#ffc832', g2: '#6EE05A' },
-  { title: 'Reporting Dashboard', desc: 'See website traffic, form submissions, bookings, and revenue in real-time. Make data-driven decisions.', g1: '#00d4ff', g2: '#6EE05A' },
 ]
 
 const AI_STATS = [
@@ -170,9 +159,9 @@ const FAQS = [
   { q: 'What pages are included?', a: 'Every web0n site includes 5 professionally designed pages: Home, Services, Contact, Booking, and Pricing. Need additional pages? We can discuss add-ons during your onboarding.' },
   { q: 'How do payments work?', a: '50% deposit ($998.50) to start, 50% before launch. Invoices are sent directly to your email — no credit card forms or payment portals needed. Simple and secure.' },
   { q: 'Can I make changes after the site is built?', a: 'Yes — you get 2 rounds of revisions included in the price. Submit revision requests through your client portal and track their progress in real-time.' },
-  { q: 'Do I get a CRM with my website?', a: 'Yes — every web0n website includes a starter-tier CRM sub-account with contact management, booking calendar, lead capture forms, and pipeline tracking. No additional cost.' },
+  { q: 'Do I get a CRM with my website?', a: 'No. A web0n website does not include a CRM account.' },
   { q: 'Will my site be mobile-friendly?', a: 'Absolutely. Every web0n website is fully responsive and tested across mobile phones, tablets, and desktop computers. We don\'t ship anything that doesn\'t look great on every device.' },
-  { q: 'What is included in the $1,997 price?', a: 'Everything: 5 pages, mobile-responsive design, SEO optimization, contact forms, Google Maps, online booking integration, CRM sub-account, 2 rounds of revisions, and hosting. Zero hidden fees.' },
+  { q: 'What is included in the $1,997 price?', a: 'Everything: 5 pages, mobile-responsive design, SEO optimization, contact forms, Google Maps, online booking integration, 2 rounds of revisions, and hosting. Zero hidden fees. It does not include a CRM account.' },
   { q: 'Do I need to provide hosting or a domain?', a: 'Hosting is included. If you already have a domain, we\'ll connect it. If not, we can help you purchase one (domain registration cost is separate, typically $10-15/year).' },
 ]
 
@@ -227,89 +216,6 @@ function PageIcon({ icon }: { icon: string }) {
       <svg {...props}><rect x="4" y="4" width="28" height="28" rx="4" stroke={c} strokeWidth="2" fill="rgba(126,217,87,0.1)" /><circle cx="14" cy="15" r="4" stroke={c} strokeWidth="1.5" /><circle cx="24" cy="15" r="3" stroke={c} strokeWidth="1.5" opacity="0.6" /><path d="M7 28c0-4.5 3-7 7-7s7 2.5 7 7" stroke={c} strokeWidth="1.5" strokeLinecap="round" /><path d="M24 28c0-3 1.5-4.5 4-5" stroke={c} strokeWidth="1.5" strokeLinecap="round" opacity="0.6" /></svg>
     )
     default: return null
-  }
-}
-
-/* SVG CRM Icons — each with unique gradient */
-function CrmIcon({ index, g1, g2 }: { index: number; g1: string; g2: string }) {
-  const id = `w0nCg${index}`
-  const grad = (
-    <defs>
-      <linearGradient id={id} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor={g1} />
-        <stop offset="100%" stopColor={g2} />
-      </linearGradient>
-    </defs>
-  )
-  const s = `url(#${id})`
-
-  switch (index) {
-    case 0:
-      return (
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          {grad}
-          <circle cx="24" cy="16" r="7" stroke={s} strokeWidth="2.5" fill="none" />
-          <path d="M10 40c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke={s} strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          <circle cx="36" cy="14" r="4" stroke={s} strokeWidth="1.5" fill="none" opacity="0.5" />
-          <path d="M40 26c3.314 2 5 4.686 5 8" stroke={s} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.5" />
-        </svg>
-      )
-    case 1:
-      return (
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          {grad}
-          <rect x="6" y="10" width="36" height="32" rx="4" stroke={s} strokeWidth="2.5" fill="none" />
-          <line x1="6" y1="20" x2="42" y2="20" stroke={s} strokeWidth="2.5" />
-          <line x1="16" y1="6" x2="16" y2="14" stroke={s} strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="32" y1="6" x2="32" y2="14" stroke={s} strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="24" cy="30" r="4" fill={s} opacity="0.7" />
-        </svg>
-      )
-    case 2:
-      return (
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          {grad}
-          <rect x="8" y="4" width="32" height="40" rx="4" stroke={s} strokeWidth="2.5" fill="none" />
-          <rect x="14" y="14" width="14" height="4" rx="2" fill={s} opacity="0.3" />
-          <rect x="14" y="22" width="20" height="4" rx="2" fill={s} opacity="0.3" />
-          <rect x="14" y="30" width="10" height="4" rx="2" fill={s} opacity="0.3" />
-          <circle cx="34" cy="36" r="3" fill={s} opacity="0.7" />
-          <path d="M32.5 36l1 1 2-2.5" stroke="#0B0F19" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )
-    case 3:
-      return (
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          {grad}
-          <rect x="4" y="6" width="40" height="8" rx="3" stroke={s} strokeWidth="2" fill="none" />
-          <rect x="8" y="18" width="32" height="8" rx="3" stroke={s} strokeWidth="2" fill="none" />
-          <rect x="12" y="30" width="24" height="8" rx="3" stroke={s} strokeWidth="2" fill="none" />
-          <rect x="18" y="40" width="12" height="4" rx="2" fill={s} opacity="0.7" />
-        </svg>
-      )
-    case 4:
-      return (
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          {grad}
-          <rect x="4" y="10" width="40" height="28" rx="4" stroke={s} strokeWidth="2.5" fill="none" />
-          <path d="M4 14l20 13 20-13" stroke={s} strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="38" cy="12" r="6" fill={s} opacity="0.2" />
-          <path d="M36 12h4M38 10v4" stroke={s} strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      )
-    case 5:
-      return (
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          {grad}
-          <rect x="6" y="30" width="8" height="12" rx="2" fill={s} opacity="0.5" />
-          <rect x="20" y="20" width="8" height="22" rx="2" fill={s} opacity="0.7" />
-          <rect x="34" y="10" width="8" height="32" rx="2" fill={s} />
-          <line x1="4" y1="44" x2="44" y2="44" stroke={s} strokeWidth="2" strokeLinecap="round" />
-          <path d="M10 26l14-12 14-4" stroke={s} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeDasharray="2 3" />
-        </svg>
-      )
-    default:
-      return null
   }
 }
 
@@ -556,7 +462,7 @@ export default function Web0nLanding() {
           </h1>
 
           <p className="text-[clamp(1rem,2.5vw,1.2rem)] text-[var(--text-secondary)] max-w-[640px] mx-auto mb-8 leading-[1.65] relative z-[1]">
-            5-page business website with CRM, online booking, and SEO.
+            5-page business website with online booking and SEO.
             Human-reviewed. AI-powered. One flat price&nbsp;&mdash;&nbsp;no surprises.
           </p>
 
@@ -589,7 +495,6 @@ export default function Web0nLanding() {
             {[
               { pre: '', val: 5, suf: '-7 Days', sub: 'To go live' },
               { pre: '', val: 5, suf: ' Pages', sub: 'Professionally designed' },
-              { pre: '', val: 1, suf: ' CRM', sub: 'Included free' },
               { pre: '$', val: 1997, suf: '', sub: 'Flat — no monthly fees' },
             ].map((s) => (
               <div key={s.sub}>
@@ -705,66 +610,6 @@ export default function Web0nLanding() {
           </section>
         </ScrollReveal>
 
-        {/* ========== CRM SHOWCASE ========== */}
-        <ScrollReveal>
-          <section
-            aria-labelledby="crm-heading"
-            className="py-14 px-8 my-4 -mx-6 rounded-[20px] relative"
-            style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(126,217,87,0.02) 50%, rgba(0,0,0,0) 100%)' }}
-          >
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[60%] h-px pointer-events-none"
-              style={{ background: 'linear-gradient(90deg, transparent, rgba(126,217,87,0.2), transparent)' }}
-            />
-
-            <h2 id="crm-heading" className="text-center text-[2rem] font-bold mb-2">
-              Your Website Comes With a <span className="text-[#6EE05A]">Full CRM</span>
-            </h2>
-            <p className="text-center text-[var(--text-secondary)] max-w-[560px] mx-auto mb-10">
-              Every web0n website includes these powerful business tools &mdash; at no extra cost.
-            </p>
-
-            <div className="grid gap-6 w-full" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-              {CRM_DATA.map((crm, i) => (
-                <ScrollReveal key={crm.title} delay={i * 100}>
-                  <GlassTiltCard
-                    g1={crm.g1}
-                    g2={crm.g2}
-                    style={{
-                      padding: '2rem 2rem 2.25rem',
-                      borderRadius: '16px',
-                      background: 'linear-gradient(135deg, rgba(17,17,25,0.95) 0%, rgba(10,10,15,0.95) 100%)',
-                      border: '1px solid var(--border)',
-                      boxShadow: '0 4px 24px rgba(0,0,0,0.25)',
-                      height: '100%',
-                    }}
-                  >
-                    <div className="mb-[1.15rem]" style={{ filter: `drop-shadow(0 4px 12px ${crm.g1}22)` }}>
-                      <CrmIcon index={i} g1={crm.g1} g2={crm.g2} />
-                    </div>
-                    <h3
-                      className="text-[1.2rem] font-bold mb-2"
-                      style={{
-                        background: `linear-gradient(135deg, ${crm.g1}, ${crm.g2})`,
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                    >
-                      {crm.title}
-                    </h3>
-                    <p className="text-[0.95rem] text-[var(--text-secondary)] leading-[1.7]">
-                      {crm.desc}
-                    </p>
-                  </GlassTiltCard>
-                </ScrollReveal>
-              ))}
-            </div>
-          </section>
-        </ScrollReveal>
-
-        {/* ========== LEAD JOURNEY ANIMATION ========== */}
-        <LeadJourney />
-
         {/* ========== WHAT YOU GET ========== */}
         <ScrollReveal>
           <section
@@ -780,7 +625,7 @@ export default function Web0nLanding() {
               Everything Your Business Needs Online
             </h2>
             <p className="text-center text-[var(--text-secondary)] max-w-[560px] mx-auto mb-10">
-              5 professionally designed pages plus a CRM sub-account &mdash; everything to look great and capture leads from day one.
+              5 professionally designed pages &mdash; everything to look great and capture leads from day one.
             </p>
             <div className="grid gap-6 w-full" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
               {PAGES.map((page, i) => (
@@ -817,38 +662,6 @@ export default function Web0nLanding() {
                   </GlassTiltCard>
                 </ScrollReveal>
               ))}
-              <ScrollReveal delay={PAGES.length * 100}>
-                <GlassTiltCard
-                  g1="#6EE05A"
-                  g2="#4CAF3D"
-                  style={{
-                    padding: '2rem 2rem 2.25rem',
-                    borderRadius: '16px',
-                    background: 'linear-gradient(135deg, rgba(17,17,25,0.95) 0%, rgba(10,10,15,0.95) 100%)',
-                    border: '1px solid rgba(110,224,90,0.15)',
-                    boxShadow: '0 4px 24px rgba(0,0,0,0.25)',
-                    height: '100%',
-                  }}
-                >
-                  <div className="mb-[1.15rem] drop-shadow-[0_4px_12px_rgba(126,217,87,0.15)]">
-                    <PageGradIcon index={5} g1="#6EE05A" g2="#4CAF3D" />
-                  </div>
-                  <h3
-                    className="text-[1.2rem] font-bold mb-2"
-                    style={{
-                      background: 'linear-gradient(135deg, #6EE05A, #4CAF3D)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text',
-                    }}
-                  >
-                    + CRM Sub-Account
-                  </h3>
-                  <p className="text-[0.95rem] text-[var(--text-secondary)] leading-[1.7]">
-                    Starter-tier CRM with contact management, booking calendar, lead capture forms, and pipeline tracking &mdash; included at no extra cost.
-                  </p>
-                </GlassTiltCard>
-              </ScrollReveal>
             </div>
           </section>
         </ScrollReveal>
@@ -906,7 +719,7 @@ export default function Web0nLanding() {
                 $<CountUp end={1997} duration={2000} />
               </div>
               <p className="text-[var(--text-secondary)] mb-6 text-[1rem]">
-                One-time flat rate &mdash; no monthly fees for the build
+                One-time flat rate &mdash; no monthly fees for the build. Does not include a CRM account.
               </p>
               <div className="p-4 rounded-xl bg-[rgba(110,224,90,0.04)] border border-[var(--border)] mb-6">
                 <div className="flex justify-between mb-2">
@@ -925,7 +738,6 @@ export default function Web0nLanding() {
                   'SEO-optimized content',
                   'Contact form + Google Maps',
                   'Online booking integration',
-                  'CRM sub-account (starter tier)',
                   '2 rounds of revisions',
                   'Live within 5-7 business days',
                   'Hosting included',
@@ -997,7 +809,7 @@ export default function Web0nLanding() {
               Ready to Launch Your Website?
             </h2>
             <p className="text-[var(--text-secondary)] max-w-[480px] mx-auto mb-8 leading-[1.65] relative">
-              Tell us about your business. We&apos;ll handle the design, the code, the CRM, and the SEO. You just show up and launch.
+              Tell us about your business. We&apos;ll handle the design, the code, and the SEO. You just show up and launch.
             </p>
             <Link
               href="/onboard"

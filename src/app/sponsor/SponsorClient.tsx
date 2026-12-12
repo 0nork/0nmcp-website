@@ -440,7 +440,7 @@ export default function SponsorClient() {
                 rel="noopener noreferrer"
                 className="btn-ghost no-underline"
               >
-                Try 0nCore Free
+                Explore 0nCore
               </a>
             </div>
           </div>

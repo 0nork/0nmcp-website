@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { createClient } from '@supabase/supabase-js'
+import { isOwnerOrAdmin, CRM_PLAN_REQUIRED_MESSAGE } from '@/lib/crm-eligibility'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,21 +39,26 @@ export async function GET() {
     .from('user_crm_accounts')
     .select('location_id, metadata')
     .eq('user_id', user.id)
-    .single()
+    .maybeSingle()
+
+  // The platform's own location is listed for the owner / an admin only.
+  // Everyone else sees the CRM they connected (or the one created for them).
+  const privileged = await isOwnerOrAdmin(user.id)
 
   const meta = (account?.metadata as Record<string, unknown>) || {}
   const activeLocation =
-    (meta.active_location as string) || account?.location_id || DEFAULT_LOCATION_ID
+    (meta.active_location as string) || account?.location_id || (privileged ? DEFAULT_LOCATION_ID : '')
   const additionalLocations = (meta.additional_locations as Array<{ id: string; name: string }>) || []
 
   const locations: LocationEntry[] = []
 
-  // Always include the default 0nMCP location
-  locations.push({
-    id: DEFAULT_LOCATION_ID,
-    name: '0nMCP (Default)',
-    isActive: activeLocation === DEFAULT_LOCATION_ID,
-  })
+  if (privileged) {
+    locations.push({
+      id: DEFAULT_LOCATION_ID,
+      name: '0nMCP (Default)',
+      isActive: activeLocation === DEFAULT_LOCATION_ID,
+    })
+  }
 
   // Include the user's primary location if different from default
   if (account?.location_id && account.location_id !== DEFAULT_LOCATION_ID) {
@@ -77,6 +83,7 @@ export async function GET() {
   return NextResponse.json({
     locations,
     activeLocationId: activeLocation,
+    ...(locations.length === 0 ? { planRequired: true, message: CRM_PLAN_REQUIRED_MESSAGE } : {}),
   })
 }
 

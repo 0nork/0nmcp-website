@@ -518,7 +518,7 @@ export default function SecureClaudePage() {
               rel="noopener noreferrer"
               className="px-8 py-3.5 rounded-lg font-bold text-base transition-all hover:scale-105 bg-[rgba(255,255,255,0.08)] text-[var(--text-primary)] border border-[rgba(255,255,255,0.15)]"
             >
-              Try 0nCore Free
+              Explore 0nCore
             </a>
           </div>
 

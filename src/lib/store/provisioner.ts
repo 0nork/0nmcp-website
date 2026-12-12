@@ -380,11 +380,21 @@ async function getSubscriptionDetails(subscriptionId: string): Promise<Subscript
 }
 
 /**
- * Ensure customer has a GHL location
+ * Return the customer's existing CRM location. Store purchases are add-ons to a
+ * CRM the customer already has; they never create a new sub-account (owner
+ * ruling 2026-12-12: a CRM sub-account only with a plan of $97/mo or more).
+ * The task fails loudly instead, so it shows in the queue and can be retried
+ * once a location is linked to the customer.
  */
+const STORE_MAY_CREATE_LOCATIONS = false
+
 async function ensureGHLLocation(sub: SubscriptionDetails): Promise<string> {
   if (sub.customer.ghl_location_id) {
     return sub.customer.ghl_location_id
+  }
+
+  if (!STORE_MAY_CREATE_LOCATIONS) {
+    throw new Error('No CRM location linked to this customer. Store add-ons do not create a CRM account — link the customer\'s existing CRM location, then retry.')
   }
 
   // Create new location

@@ -1,10 +1,15 @@
 /**
  * CRM Sub-Account Provisioning
  *
- * Auto-provisions a REAL CRM sub-account (location) for each 0n user on signup.
+ * Provisions a REAL CRM sub-account (location) — ONLY for accounts on an active
+ * plan of $97/mo or more, or the owner / an admin (see lib/crm-eligibility.ts).
+ * A free or sub-$97 account gets the app / AI layer and never its own sub-account
+ * (owner ruling 2026-12-12, "free app, paid CRM"). The AI layer keeps working for
+ * them through the shared agent location (CRM_AGENT_STUDIO_LOCATION_ID).
  *
  * Flow:
- *  1. Create CRM contact in community location
+ *  1. Create CRM contact in community location (every user)
+ *  -- an ineligible account stops here: planRequired, no sub-account --
  *  2. Create sub-account (location) under agency using CRM_AGENCY_KEY
  *  3. Fire Agent Studio agent to deploy KB + support agent to new location
  *  4. Store location_id, contact_id, agent_id in user_crm_accounts
@@ -16,6 +21,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import * as Sentry from '@sentry/nextjs'
+import { checkCrmEligibility, CRM_PLAN_REQUIRED_MESSAGE } from '@/lib/crm-eligibility'
 
 const API_BASE = 'https://services.leadconnectorhq.com'
 const API_VERSION = '2021-07-28'
@@ -47,6 +53,8 @@ export interface ProvisionResult {
   contactId: string
   agentId?: string
   error?: string
+  /** Set when nothing was created because the account is not on a $97+/mo plan. */
+  planRequired?: boolean
 }
 
 export interface UserCrmAccount {
@@ -121,29 +129,12 @@ export async function getUserCrmAccount(userId: string): Promise<UserCrmAccount 
   return data
 }
 
-// ── Get or create user's CRM account ──
+// ── Read the user's CRM account (never creates one) ──
+// Read-only since 2026-12-12: chat and agent runs must not create a sub-account
+// as a side effect. Callers fall back to the shared agent location when this is
+// null. Creation goes only through provisionUser(), which is plan-gated.
 
 export async function getOrCreateCrmAccount(userId: string): Promise<UserCrmAccount | null> {
-  const existing = await getUserCrmAccount(userId)
-  if (existing) return existing
-
-  const admin = getAdmin()
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('email, full_name, company')
-    .eq('id', userId)
-    .maybeSingle()
-
-  if (!profile?.email) return null
-
-  const result = await provisionUser({
-    userId,
-    email: profile.email,
-    fullName: profile.full_name || '',
-    company: profile.company || '',
-  })
-
-  if (!result.success) return null
   return getUserCrmAccount(userId)
 }
 
@@ -155,6 +146,22 @@ export async function provisionUser(params: {
   fullName: string
   company: string
 }): Promise<ProvisionResult> {
+  // ── Gate: own CRM sub-account only on a $97+/mo plan (or owner / admin) ──
+  // Every user is still recorded as a contact in the platform's own CRM
+  // (Step 1, + profiles.crm_contact_id) — that is RocketOpp's lead list, not an
+  // account for the user. Only the sub-account (Step 2), the snapshot, the agent
+  // deploy and the user_crm_accounts row are skipped for an ineligible account,
+  // and a refusal is never queued for retry.
+  const eligibility = await checkCrmEligibility(params.userId)
+  const ownCrm = eligibility.eligible
+  const planRequiredResult = (contactId: string): ProvisionResult => ({
+    success: false,
+    locationId: '',
+    contactId,
+    error: CRM_PLAN_REQUIRED_MESSAGE,
+    planRequired: true,
+  })
+
   const admin = getAdmin()
   const communityLocationId = process.env.CRM_AGENT_STUDIO_LOCATION_ID || process.env.CRM_COMMUNITY_LOCATION_ID || ''
 
@@ -201,6 +208,14 @@ export async function provisionUser(params: {
       })
       if (!res.ok) throw new Error(`Tag failed: ${res.status}`)
     }).catch(err => console.warn('[provision] Tagging failed (non-fatal):', err.message))
+
+    if (!ownCrm) {
+      // Contact recorded; no sub-account. crm_contact_id also stops the auth
+      // callback from re-sending the welcome email on every sign-in.
+      await admin.from('profiles').update({ crm_contact_id: contact.id }).eq('id', params.userId)
+      console.log(`[crm-provisioning] ${params.email}: contact ${contact.id} recorded, no CRM sub-account — plan required (${eligibility.reason})`)
+      return planRequiredResult(contact.id)
+    }
 
     // ── Step 2: Create sub-account (location) under agency ──
     let newLocationId = communityLocationId // fallback to community if sub-account creation fails
@@ -306,7 +321,8 @@ export async function provisionUser(params: {
         metadata: {
           email: params.email,
           provisioned_via: 'auto',
-          plan: 'free',
+          plan: eligibility.reason,
+          plan_monthly_usd: eligibility.monthlyUsd ?? null,
           agent_execution_id: agentExecutionId || null,
           is_own_location: newLocationId !== communityLocationId,
           company: params.company || null,
@@ -338,6 +354,12 @@ export async function provisionUser(params: {
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : 'Provisioning failed'
     console.error('[CRM Provision Failed]', params.email, errorMsg)
+
+    if (!ownCrm) {
+      // Only the contact record failed; there is no sub-account to retry.
+      Sentry.captureException(err, { tags: { area: 'crm-provisioning', step: 'contact' }, extra: { userId: params.userId } })
+      return planRequiredResult('')
+    }
 
     Sentry.captureException(err, {
       tags: { area: 'crm-provisioning' },

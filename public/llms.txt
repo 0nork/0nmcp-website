@@ -21,7 +21,7 @@
 | Module | Tools | Description |
 |--------|------:|-------------|
 | Catalog | 1,280 | 96 services, 209 actions, 310 triggers |
-| CRM | 245 | Full leadconnectorhq.com integration (contacts, calendars, opportunities, invoices, social, custom objects, payments) |
+| CRM | 245 | Full CRM API integration for your own CRM account (contacts, calendars, opportunities, invoices, social, custom objects, payments) |
 | Vault | 4 | AES-256-GCM credential encryption (machine-bound) |
 | Vault Container | 8 | `.0nv` containers — Argon2id + multi-party escrow + Ed25519 signatures |
 | Deed | 6 | Business deed transfer (assets + workflows) |
@@ -62,6 +62,8 @@ Universal configuration format for AI orchestration. Just as `.git` standardized
 | **Supporter** | $9/mo | Community supporter, badges |
 | **Builder** | $19/mo | Solo builder, full tools, 100K+ executions |
 | **Enterprise** | Custom | Agency, white-label, multi-tenant |
+
+The Free, Supporter and Builder plans do not include a CRM account.
 
 ## Patents (5 Filed)
 

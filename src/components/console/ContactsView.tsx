@@ -83,6 +83,9 @@ export default function ContactsView() {
       const res = await fetch(`/api/console/crm/contacts?${params}`)
       if (!res.ok) throw new Error(`Failed to fetch contacts (${res.status})`)
       const data: ContactsResponse = await res.json()
+      // No CRM this account may use: show "Connect the CRM you already have" instead of an error.
+      const gate = data as unknown as { planRequired?: boolean; message?: string }
+      if (gate.planRequired && gate.message) setError(gate.message)
 
       if (cursor) {
         setContacts(prev => [...prev, ...data.contacts])

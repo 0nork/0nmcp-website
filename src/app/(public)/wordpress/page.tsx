@@ -27,7 +27,7 @@ const PLUGINS = [
     tagline: 'The Hub — Free Forever',
     price: 'Free',
     color: '#22c55e',
-    features: ['SXO Scoring (8 dimensions)', 'CRM Webhook Integration', 'Meta Pixel + GA4 Tracking', 'UTM Capture → Attribution', 'Schema.org Auto-Inject', 'Canvas Template Override', 'REST API Bridge', 'JWT Auto-Setup', 'License System', 'Auto-Updates'],
+    features: ['SXO Scoring (8 dimensions)', 'CRM Webhook Integration', 'Meta Pixel + GA4 Tracking', 'UTM Capture → Attribution', 'Schema.org Auto-Inject', 'Canvas Template Override', 'REST API Bridge', 'JWT Auto-Setup', 'License System', 'Auto-Updates', 'Does not include a CRM account'],
     cta: 'Get the plugin',
     href: 'https://0ncore.com',
     badge: 'FREE',

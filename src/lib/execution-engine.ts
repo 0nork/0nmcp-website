@@ -16,29 +16,49 @@ import type { UserCredentials } from '@/lib/vault-bridge'
 
 // ── Credentials ──
 // Each getter accepts optional UserCredentials from the vault bridge.
-// If provided, user's decrypted keys take priority. Otherwise falls back to process.env.
+// The user's own decrypted keys always come first. The PLATFORM's keys
+// (process.env) are a fallback ONLY for internal callers (Slack bot, platform
+// CRM workflows, the owner-only /api/execute) and for the owner / an admin.
+// A signed-in customer without a vault key for a service gets "connect your
+// own", never RocketOpp's CRM, Stripe or Slack (fixed 2026-12-12).
 
 const CRM_BASE = 'https://services.leadconnectorhq.com'
 const CRM_VERSION = '2021-07-28'
 
+/** Reserved key executeAction() sets when the platform's env keys may be used. */
+const PLATFORM_KEY = '__platform'
+
+function platformAllowed(creds?: UserCredentials): boolean {
+  return !creds || creds[PLATFORM_KEY]?.allow === '1'
+}
+
+function env(creds: UserCredentials | undefined, ...names: string[]): string {
+  if (!platformAllowed(creds)) return ''
+  for (const n of names) {
+    const v = process.env[n]
+    if (v) return v
+  }
+  return ''
+}
+
 function getCrmPit(creds?: UserCredentials): string {
-  return creds?.crm?.pit || creds?.crm?.api_key || creds?.crm?.access_token || process.env.CRM_SUB_PIT || process.env.CRM_PIT || ''
+  return creds?.crm?.pit || creds?.crm?.api_key || creds?.crm?.access_token || env(creds, 'CRM_SUB_PIT', 'CRM_PIT')
 }
 
 function getCrmAgencyPit(creds?: UserCredentials): string {
-  return creds?.crm?.agency_pit || process.env.CRM_PIT || process.env.CRM_AGENCY_PIT || ''
+  return creds?.crm?.agency_pit || env(creds, 'CRM_PIT', 'CRM_AGENCY_PIT')
 }
 
 function getCrmLocationId(creds?: UserCredentials): string {
-  return creds?.crm?.location_id || process.env.CRM_LOCATION_ID || ''
+  return creds?.crm?.location_id || env(creds, 'CRM_LOCATION_ID')
 }
 
 function getStripeKey(creds?: UserCredentials): string {
-  return creds?.stripe?.api_key || creds?.stripe?.secret_key || process.env.STRIPE_SECRET_KEY || ''
+  return creds?.stripe?.api_key || creds?.stripe?.secret_key || env(creds, 'STRIPE_SECRET_KEY')
 }
 
 function getSlackToken(creds?: UserCredentials): string {
-  return creds?.slack?.bot_token || creds?.slack?.api_key || process.env.SLACK_BOT_TOKEN || ''
+  return creds?.slack?.bot_token || creds?.slack?.api_key || env(creds, 'SLACK_BOT_TOKEN')
 }
 
 function getAdmin() {
@@ -305,7 +325,7 @@ export const EXECUTION_TOOLS: ToolDefinition[] = [
 
 async function crmFetch(path: string, options: RequestInit = {}, creds?: UserCredentials): Promise<unknown> {
   const pit = getCrmPit(creds)
-  if (!pit) throw new Error('CRM credentials not configured (CRM_PIT missing)')
+  if (!pit) throw new Error(platformAllowed(creds) ? 'CRM credentials not configured (CRM_PIT missing)' : 'No CRM connected. Connect the CRM you already have in the Vault.')
 
   const url = `${CRM_BASE}${path}`
   const res = await fetch(url, {
@@ -329,7 +349,7 @@ async function crmFetch(path: string, options: RequestInit = {}, creds?: UserCre
 
 async function stripeFetch(path: string, options: RequestInit = {}, creds?: UserCredentials): Promise<unknown> {
   const key = getStripeKey(creds)
-  if (!key) throw new Error('Stripe credentials not configured (STRIPE_SECRET_KEY missing)')
+  if (!key) throw new Error(platformAllowed(creds) ? 'Stripe credentials not configured (STRIPE_SECRET_KEY missing)' : 'No Stripe account connected. Connect your own Stripe in the Vault.')
 
   const url = `https://api.stripe.com/v1${path}`
   const res = await fetch(url, {
@@ -351,7 +371,7 @@ async function stripeFetch(path: string, options: RequestInit = {}, creds?: User
 
 async function slackFetch(method: string, body?: Record<string, unknown>, creds?: UserCredentials): Promise<unknown> {
   const token = getSlackToken(creds)
-  if (!token) throw new Error('Slack credentials not configured (SLACK_BOT_TOKEN missing)')
+  if (!token) throw new Error(platformAllowed(creds) ? 'Slack credentials not configured (SLACK_BOT_TOKEN missing)' : 'No Slack workspace connected. Connect your own Slack in the Vault.')
 
   const res = await fetch(`https://slack.com/api/${method}`, {
     method: 'POST',
@@ -426,8 +446,10 @@ async function updateCrmContact(params: { contactId: string; firstName?: string;
 
 async function sendEmail(params: { contactId: string; subject: string; body: string }, creds?: UserCredentials): Promise<unknown> {
   // Use sub-location PIT for sending emails (has conversation permissions)
-  const pit = getCrmPit(creds) || process.env.CRM_SUB_PIT
-  if (!pit) throw new Error('CRM credentials not configured for email sending')
+  const pit = getCrmPit(creds)
+  if (!pit) throw new Error(platformAllowed(creds) ? 'CRM credentials not configured for email sending' : 'No CRM connected. Connect the CRM you already have in the Vault.')
+  // The platform's sender address only goes with the platform's own CRM key.
+  const emailFrom = env(creds, 'CRM_EMAIL_FROM') || (platformAllowed(creds) ? 'mike@rocketopp.com' : '')
 
   const res = await fetch(`${CRM_BASE}/conversations/messages`, {
     method: 'POST',
@@ -441,7 +463,7 @@ async function sendEmail(params: { contactId: string; subject: string; body: str
       contactId: params.contactId,
       subject: params.subject,
       message: params.body,
-      emailFrom: process.env.CRM_EMAIL_FROM || 'mike@rocketopp.com',
+      ...(emailFrom ? { emailFrom } : {}),
     }),
     signal: AbortSignal.timeout(15000),
   })
@@ -704,10 +726,21 @@ export async function executeAction(
   actionName: string,
   params: Record<string, unknown>,
   userId?: string,
-  userCredentials?: UserCredentials
+  userCredentials?: UserCredentials,
+  opts?: {
+    /**
+     * May the platform's own keys (process.env) be used when the vault has none?
+     * Default: only when no userCredentials were passed (internal callers).
+     * Routes acting for a signed-in customer must pass true ONLY for owner/admin.
+     */
+    platformCredentials?: boolean
+  },
 ): Promise<ExecutionResult> {
   const startTime = Date.now()
-  const creds = userCredentials
+  const allowPlatform = opts?.platformCredentials ?? userCredentials === undefined
+  const { [PLATFORM_KEY]: _ignored, ...own } = userCredentials || {}
+  void _ignored
+  const creds: UserCredentials = allowPlatform ? { ...own, [PLATFORM_KEY]: { allow: '1' } } : own
 
   try {
     let data: unknown
@@ -787,6 +820,8 @@ export async function executeAction(
       // Data queries
       case 'query_data':
         service = 'data'
+        // Reads the platform's own tables (profiles, executions, Stripe mirror).
+        if (!allowPlatform) throw new Error('query_data reads the platform\'s own data and is not available on this account.')
         data = await queryData(params as { source: string; query: string }, creds)
         break
 

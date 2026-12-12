@@ -657,12 +657,10 @@ export default function HomeClient() {
                 <IconArrowRight size={16} />
               </Link>
               <Link
-                href="https://0ncore.com"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/install"
                 className="cta-outline inline-flex items-center gap-2 font-semibold text-base px-8 py-4 rounded-xl no-underline border border-[var(--border)] bg-transparent text-[var(--text-primary)]"
               >
-                Try 0nCore Free
+                Install 0nMCP
               </Link>
             </div>
 
@@ -884,12 +882,12 @@ export default function HomeClient() {
               name: 'Tier 1', price: '$0', period: 'forever',
               desc: 'Full MCP server. Self-hosted. Open source.',
               features: [`All ${STATS_DISPLAY.services} services`, `${STATS_DISPLAY.tools} tools`, 'Vault encryption', 'CLI + HTTP modes', '.0n workflow engine', 'Community support'],
-              cta: 'Try Free', ctaHref: 'https://0ncore.com', featured: false,
+              cta: 'Try Free', ctaHref: '/signup', featured: false,
             },
             {
               name: 'Tier 2', price: '$80', period: '/mo',
-              desc: 'Managed dashboard. CRM integration. Priority.',
-              features: ['Everything in Tier 1', 'Web dashboard', 'CRM integration', 'AI assistant', 'Voice AI agent', 'Priority support'],
+              desc: 'Managed dashboard. Priority. Does not include a CRM account.',
+              features: ['Everything in Tier 1', 'Web dashboard', 'Connects to a CRM you already have', 'AI assistant', 'Voice AI agent', 'Priority support'],
               cta: 'Get Started', ctaHref: '/signup', featured: true, badge: 'MOST POPULAR',
             },
             {

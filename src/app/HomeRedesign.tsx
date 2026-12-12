@@ -790,7 +790,7 @@ export default function HomeRedesign() {
         {/* Footer links */}
         <div className="flex gap-6 justify-center flex-wrap mt-12 relative z-[1]">
           {[
-            { label: 'Try 0nCore Free', href: 'https://0ncore.com' },
+            { label: 'Explore 0nCore', href: 'https://0ncore.com' },
             { label: 'Library', href: '/library' },
             { label: 'Docs', href: '/docs' },
             { label: 'Community', href: '/community' },

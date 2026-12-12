@@ -18,7 +18,7 @@ const FEATURES = [
   { title: 'Visual Editor', desc: 'Drag-and-drop editing with live preview. No code required for content updates.' },
   { title: 'Headless CMS', desc: 'Content API powered by Supabase. Structured content, media management, versioning.' },
   { title: 'SEO Automation', desc: 'AI generates meta tags, structured data, sitemaps, and optimized content automatically.' },
-  { title: 'Form & Lead Capture', desc: 'Smart forms connected to CRM via 0nMCP. Leads flow directly into your pipeline.' },
+  { title: 'Form & Lead Capture', desc: 'Smart forms that can send leads to a CRM you already have, via 0nMCP.' },
   { title: 'Analytics & CRO', desc: 'Built-in analytics with AI-powered conversion optimization suggestions.' },
 ]
 
@@ -53,11 +53,11 @@ export default function Web0nPage() {
 
       <section style={{ textAlign: 'center', padding: '3rem 0' }}>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
-          Web0n is live as part of 0nCore. Sign up free to start building sites today.
+          Web0n is live at web0n.com. Does not include a CRM account.
         </p>
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/signup" className="store-cta" style={{ maxWidth: 240, background: 'linear-gradient(135deg, #ff6b35, #ff9a5c)' }}>
-            Start free
+          <Link href="https://web0n.com" className="store-cta" style={{ maxWidth: 240, background: 'linear-gradient(135deg, #ff6b35, #ff9a5c)' }}>
+            Visit web0n.com
           </Link>
           <Link href="/" className="store-cta secondary" style={{ maxWidth: 240 }}>
             Back to 0nMCP

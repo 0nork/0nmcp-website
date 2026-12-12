@@ -12,7 +12,7 @@ const CATEGORIES = [
   { id: 'deep-dive', label: 'Deep Dives', color: '#fbbf24' },
 ]
 
-const EXTERNAL_FEEDS = [
+const EXTERNAL_FEEDS: { name: string; description: string; url: string; feedUrl: string; status: 'live' | 'coming-soon'; color: string }[] = [
   {
     name: 'Rocket Articles',
     description: 'Raw and uncut articles about marketing and AI. All the things your "guru" doesn\'t want you to know.',
@@ -20,14 +20,6 @@ const EXTERNAL_FEEDS = [
     feedUrl: 'https://rocketarticles.com/feed',
     status: 'coming-soon' as const,
     color: '#f97316',
-  },
-  {
-    name: 'CRM Changelog',
-    description: 'Latest CRM platform updates, new features, and API changes.',
-    url: 'https://ideas.gohighlevel.com/changelog',
-    feedUrl: 'https://ideas.gohighlevel.com/api/changelog/feed.rss',
-    status: 'live' as const,
-    color: '#3b82f6',
   },
 ]
 

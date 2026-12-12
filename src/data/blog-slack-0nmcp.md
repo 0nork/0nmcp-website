@@ -110,7 +110,7 @@ Before 0nMCP Slack integration, our monthly SaaS bill:
 | Review management tool | $49/mo | Auto-posted to #support |
 | Task tracker | $10/mo | Auto-posted to #support |
 | Lead scoring tool | $99/mo | AI scoring via `/0n score` |
-| **Total** | **$426/mo** | **$80/mo (0nCore Starter)** |
+| **Total** | **$426/mo** | **$80/mo (0nCore Starter, no CRM account)** |
 
 **$346/mo saved. One tool instead of fourteen. Everything in Slack.**
 
@@ -134,7 +134,7 @@ The scoring isn't a static number. It recalculates every time you check, using t
 
 ### Step 1: Install 0nCore
 ```
-Start at 0ncore.com — $80/mo Starter plan
+Start at 0ncore.com — $80/mo Starter plan (does not include a CRM account)
 ```
 
 ### Step 2: Create Slack App
@@ -194,6 +194,8 @@ Your Slack workspace never sees your CRM credentials. 0nMCP handles authenticati
 | **Pro** | $180/mo | + Voice AI calls from Slack buttons + priority support |
 | **Agency** | $380/mo | + White-label + unlimited locations + API access |
 
+The Starter plan does not include a CRM account; it connects to the CRM you already have.
+
 ---
 
 ## FAQ
@@ -213,8 +215,6 @@ Unlimited. Every team member in your Slack workspace can use `/0n`.
 ### Can I customize which events go to which channels?
 Yes. Configure the event bridge to route different events to different channels — leads to #leads, payments to #sales, etc.
 
-### Is there a free trial?
-14-day free trial on all plans. No credit card required to start.
 
 ---
 

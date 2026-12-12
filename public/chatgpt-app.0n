@@ -141,7 +141,7 @@ gate_06 = MCP endpoint returns 401 without Bearer token
 gate_07 = OAuth flow completes end-to-end in ChatGPT Developer Mode
 gate_08 = All 5 tools return structuredContent + widget renders
 gate_09 = No platform brand names in any file
-;          grep -r "GoHighLevel\|HighLevel\|GHL\b\|ghl\." --include="*.ts" --include="*.tsx" --include="*.html" .
+;          (search every .ts, .tsx and .html file for the CRM vendor's brand names; expect zero hits)
 
 [next_steps_post_launch]
 ; After app is approved in ChatGPT directory:

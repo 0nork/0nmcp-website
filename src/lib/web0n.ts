@@ -6,6 +6,7 @@
 import { upsertContact, createOpportunity, updateOpportunity, addContactTags, createLocation, addContactNote } from './crm'
 import type { CrmContact, CrmOpportunity } from './crm'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import * as Sentry from '@sentry/nextjs'
 import { runAutoBuild } from './autobuild'
 
 const PIPELINE_ID = process.env.WEB0N_CRM_PIPELINE_ID || ''
@@ -237,9 +238,13 @@ export async function createWeb0nSubAccount(data: Web0nProjectData): Promise<{ l
 /**
  * Full deposit-paid automation pipeline:
  * 1. Move opportunity to deposit_paid stage
- * 2. Create CRM sub-account for the client
- * 3. Update Supabase with the new location ID
- * 4. Add CRM note confirming deposit + sub-account
+ * 2. (disabled) CRM sub-account — a website build is a one-time price with no
+ *    monthly CRM plan, so it does not include a CRM account (owner ruling
+ *    2026-12-12: a CRM sub-account only with a plan of $97/mo or more).
+ *    createWeb0nSubAccount() stays for an admin to run by hand once the client
+ *    is on such a plan.
+ * 3. Update Supabase with the new location ID (only if one exists)
+ * 4. Add CRM note confirming deposit
  */
 export async function runDepositPaidAutomation(projectId: string, db: SupabaseClient): Promise<void> {
   // Fetch project
@@ -264,23 +269,20 @@ export async function runDepositPaidAutomation(projectId: string, db: SupabaseCl
     console.error('[web0n] Failed to move opportunity stage:', err)
   }
 
-  // 2. Create CRM sub-account
-  let locationId: string | undefined
-  try {
-    const result = await createWeb0nSubAccount({
-      businessName: project.business_name,
-      email: project.email,
-      phone: project.phone,
-      address: project.address,
-      city: project.city,
-      state: project.state,
-      zip: project.zip,
-      websiteUrl: project.website_url,
-    })
-    locationId = result.locationId
-    console.log('[web0n] Sub-account created:', locationId, 'for', project.business_name)
-  } catch (err) {
-    console.error('[web0n] Failed to create sub-account:', err)
+  // 2. CRM sub-account: NOT created for a website build (see the doc comment).
+  //    A location the client already has (linked by hand) is still used.
+  const locationId: string | undefined = project.crm_location_id || undefined
+  if (!locationId) {
+    // The automatic build (step 5) deploys to a CRM location, so without one this
+    // PAID project will not build itself. Say so loudly, not in a console line:
+    // Sentry error + a tag and a note on the client's contact for manual fulfilment.
+    const msg = `[web0n] PAID deposit needs a manual build: ${project.business_name} (project ${projectId}). No CRM sub-account is created for a website build, so AutoBuild did not run.`
+    console.error(msg)
+    Sentry.captureMessage(msg, { level: 'error', tags: { area: 'web0n', step: 'deposit-paid' }, extra: { projectId } })
+    if (project.crm_contact_id) {
+      await addContactTags(project.crm_contact_id, ['web0n-needs-manual-build']).catch((err) =>
+        console.error('[web0n] Failed to tag contact for manual build:', err))
+    }
   }
 
   // 3. Update Supabase with location ID
@@ -299,8 +301,8 @@ export async function runDepositPaidAutomation(projectId: string, db: SupabaseCl
   try {
     if (project.crm_contact_id) {
       const noteBody = locationId
-        ? `Deposit received. Sub-account created: ${locationId}`
-        : 'Deposit received. Sub-account creation pending.'
+        ? `Deposit received. Existing CRM location: ${locationId}`
+        : 'Deposit received. ACTION NEEDED: build this website by hand. No CRM sub-account is created for a website build, so the automatic build did not run.'
       await addContactNote(project.crm_contact_id, noteBody)
     }
   } catch (err) {

@@ -3,6 +3,7 @@ import { createSupabaseServer } from '@/lib/supabase/server'
 import { callAIChat } from '@/lib/ai-provider'
 import { EXECUTION_TOOLS, executeAction, type ExecutionResult } from '@/lib/execution-engine'
 import { getUserCredentials } from '@/lib/vault-bridge'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -174,6 +175,8 @@ export async function POST(request: NextRequest) {
     const steps = body.executeWorkflow.steps
     const results: Array<{ stepId: string; action: string; result: ExecutionResult }> = []
     const userCredentials = await getUserCredentials(user.id)
+    // Platform keys (process.env) only for the owner / an admin.
+    const platformCredentials = await isOwnerOrAdmin(user.id)
 
     for (const step of steps) {
       // Map workflow step action names to execution engine tool names
@@ -193,7 +196,7 @@ export async function POST(request: NextRequest) {
         continue
       }
 
-      const result = await executeAction(toolName, step.params || {}, user.id, userCredentials)
+      const result = await executeAction(toolName, step.params || {}, user.id, userCredentials, { platformCredentials })
       results.push({ stepId: step.id, action: toolName, result })
 
       // Stop on failure (unless it's a non-critical step)
@@ -243,7 +246,7 @@ export async function POST(request: NextRequest) {
     if (useExecution) {
       console.log(`[create] Execution mode for user ${user.id}`)
       const execCreds = await getUserCredentials(user.id)
-      const execResult = await callAnthropicWithTools(SYSTEM_PROMPT, aiMessages, user.id, execCreds)
+      const execResult = await callAnthropicWithTools(SYSTEM_PROMPT, aiMessages, user.id, execCreds, await isOwnerOrAdmin(user.id))
 
       if (!execResult) {
         // Fall back to regular chat
@@ -360,7 +363,8 @@ async function callAnthropicWithTools(
   system: string,
   messages: Array<{ role: 'user' | 'assistant'; content: string }>,
   userId: string,
-  userCredentials?: import('@/lib/vault-bridge').UserCredentials
+  userCredentials?: import('@/lib/vault-bridge').UserCredentials,
+  platformCredentials = false
 ): Promise<{ text: string; executions: ToolCallExecution[] } | null> {
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) {
@@ -445,7 +449,7 @@ async function callAnthropicWithTools(
 
     for (const toolCall of toolUseBlocks) {
       console.log(`[create] Executing tool: ${toolCall.name}`, JSON.stringify(toolCall.input).slice(0, 200))
-      const result = await executeAction(toolCall.name, toolCall.input, userId, userCredentials)
+      const result = await executeAction(toolCall.name, toolCall.input, userId, userCredentials || {}, { platformCredentials })
       executions.push({
         toolName: toolCall.name,
         toolInput: toolCall.input,

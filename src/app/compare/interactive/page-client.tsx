@@ -146,7 +146,7 @@ const COMPETITORS: Competitor[] = [
     logo: <Logo0nMCP />,
     data: {
       'Total tools / integrations': '1,598+ tools, 106 services',
-      'Pricing (free tier)': 'Free forever (BSL-1.1) / $80/mo managed',
+      'Pricing (free tier)': 'Free forever (BSL-1.1) / $80/mo managed (no CRM account included)',
       'AI platforms supported': 'Claude, Gemini, Grok, Cursor, Windsurf, VS Code, OpenAI (7+)',
       'CRM integration': '245 tools across 12 modules (deepest in market)',
       'Security (vault / encryption)': 'AES-256-GCM + hardware binding + Argon2id (patent-pending)',

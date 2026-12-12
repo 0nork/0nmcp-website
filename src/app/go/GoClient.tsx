@@ -100,14 +100,14 @@ const PLANS = [
     desc: '7-day free trial. Cancel anytime.', color: '#6EE05A',
     popular: true,
     cta: 'Request Early Access', href: '/signup?redirect=/console',
-    features: ['Everything in Creator', 'Multi-channel Social0n', 'CRM integration', 'Council Arena access', 'Analytics dashboard', 'Priority support'],
+    features: ['Everything in Creator', 'Multi-channel Social0n', 'Connects to your existing CRM (not included)', 'Council Arena access', 'Analytics dashboard', 'Priority support', 'Does not include a CRM account'],
   },
   {
     name: 'Agency', tag: 'Run the Stack', price: '$149', period: '/month',
     desc: '7-day free trial. Cancel anytime.', color: '#00d4ff',
     popular: false,
     cta: 'Contact Sales', href: '/contact',
-    features: ['Everything in Operator', '10 client accounts', 'White-label branding', 'Team management', 'Dedicated support + SLA'],
+    features: ['Everything in Operator', '10 client workspaces (no CRM sub-account)', 'White-label branding', 'Team management', 'Dedicated support + SLA', 'Does not include a CRM account'],
   },
 ]
 

@@ -78,7 +78,7 @@ export const ontask: EcosystemApp = {
     },
     {
       icon: 'Users',
-      title: 'CRM on autopilot',
+      title: 'Contacts and deals on autopilot',
       body:
         'A full contact and deal layer that updates itself from plain-English instructions. "Log that call with Dana and move her to proposal" is a complete operation. The CRM you already pay for stops being a data-entry tax, because the system doing the work is also the system keeping the record.',
     },
@@ -154,7 +154,7 @@ export const ontask: EcosystemApp = {
       },
       {
         dimension: 'CRM',
-        ours: 'Built in and updated by the same system doing the work',
+        ours: 'Contacts and deals built in, updated by the same system doing the work (no CRM account included)',
         theirs: 'A separate subscription and a manual sync habit',
       },
       {
@@ -197,7 +197,8 @@ export const ontask: EcosystemApp = {
         'Everything in Solo',
         '100+ app integrations via 0nMCP',
         'Encrypted 0nVault credentials',
-        'Built-in CRM and contacts',
+        'Built-in contacts and deals',
+        'Does not include a CRM account',
         'Google Drive and Meet sync',
       ],
     },
@@ -228,6 +229,7 @@ export const ontask: EcosystemApp = {
         'No recurring charge',
         'Founder status on your account',
         'Direct line on feature requests',
+        'Does not include a CRM account',
       ],
       limitNote: 'First 100 accounts only',
     },
@@ -301,7 +303,7 @@ export const ontask: EcosystemApp = {
     {
       question: 'Can 0nTask replace my task manager and my CRM?',
       answer:
-        'For most solo operators and small teams, yes — that is the design intent. Contacts, deals, notes, and tasks live in one system, so the tool doing the work is also the tool keeping the record. Larger teams with an entrenched CRM more often connect it rather than replace it, which 0nTask supports through 0nMCP.',
+        'For most solo operators and small teams, yes — that is the design intent. Contacts, deals, notes, and tasks live in one system, so the tool doing the work is also the tool keeping the record. Larger teams with an entrenched CRM more often connect it rather than replace it, which 0nTask supports through 0nMCP. 0nTask does not include a CRM account.',
     },
     {
       question: 'Is my data safe in 0nTask?',
@@ -311,7 +313,7 @@ export const ontask: EcosystemApp = {
     {
       question: 'What is the Founders Lifetime deal?',
       answer:
-        'A single $249 payment for permanent Command-tier access, capped at the first 100 accounts. It includes Flows, specialist agents, all 100+ integrations, and founder status with a direct channel for feature requests. There is no recurring charge.',
+        'A single $249 payment for permanent Command-tier access, capped at the first 100 accounts. It includes Flows, specialist agents, all 100+ integrations, and founder status with a direct channel for feature requests. There is no recurring charge. It does not include a CRM account.',
     },
     {
       question: 'Is 0nTask part of a larger platform?',

@@ -718,7 +718,7 @@ for (const block of message.content) {
               <h2>Ready to connect everything?</h2>
               <p>1,598+ tools. 106 services. One config line. Zero API keys.</p>
               <div className="ci-cta-buttons">
-                <a href="https://0ncore.com" target="_blank" rel="noopener noreferrer" className="ci-cta-btn ci-cta-primary">Try 0nCore Free</a>
+                <a href="https://0ncore.com" target="_blank" rel="noopener noreferrer" className="ci-cta-btn ci-cta-primary">Explore 0nCore</a>
                 <a href="/install" className="ci-cta-btn ci-cta-secondary">All Platforms</a>
               </div>
             </div>

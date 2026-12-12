@@ -21,6 +21,7 @@ import { executeAction, EXECUTION_TOOLS, type ExecutionResult } from '@/lib/exec
 import { callAIChat } from '@/lib/ai-provider'
 import { STATS_DISPLAY } from '@/data/stats'
 import { getUserCredentials, type UserCredentials } from '@/lib/vault-bridge'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -67,7 +68,8 @@ interface AnthropicContent {
 async function callAnthropicWithTools(
   messages: AnthropicMessage[],
   maxTokens = 4096,
-  userCredentials?: UserCredentials
+  userCredentials?: UserCredentials,
+  platformCredentials = false
 ): Promise<{
   text: string
   executions: ExecutionResult[]
@@ -145,7 +147,8 @@ async function callAnthropicWithTools(
         toolUse.name,
         (toolUse.input || {}) as Record<string, unknown>,
         undefined,
-        userCredentials
+        userCredentials || {},
+        { platformCredentials }
       )
 
       executions.push(result)
@@ -328,8 +331,11 @@ export async function POST(request: NextRequest) {
       content: m.content,
     }))
 
-    const chatCreds = userId ? await getUserCredentials(userId) : undefined
-    const result = await callAnthropicWithTools(anthropicMessages, 4096, chatCreds)
+    // The user's own vault keys only. The platform's CRM / Stripe / Slack keys
+    // are for the owner or an admin — never a fallback for a customer.
+    const chatCreds = userId ? await getUserCredentials(userId) : {}
+    const platformCredentials = userId ? await isOwnerOrAdmin(userId) : false
+    const result = await callAnthropicWithTools(anthropicMessages, 4096, chatCreds, platformCredentials)
     if (result) {
       console.log(`[chat] Execution complete: ${result.toolCalls.length} tool calls, ${result.executions.length} executions`)
       return createSSEResponse(result.text, result.executions, result.toolCalls, 'claude-sonnet-4')

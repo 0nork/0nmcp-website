@@ -246,6 +246,7 @@ Here's what that gets you:
 - **All 1,598+ tools** with priority execution
 - **Direct Slack channel** with the founding team
 - **Lifetime pricing lock** — your rate never goes up
+- Founders access does not include a CRM account
 - **Early access** to every new integration, including LinkedIn Ads, Voice AI, and the Multi-AI Council
 
 We're keeping the initial user base intentionally small. Not because of artificial scarcity — because of responsible engineering. Every user's AI workflows run on 0nAI infrastructure. Every execution consumes compute. Every concurrent request hits rate limits across 106 services.

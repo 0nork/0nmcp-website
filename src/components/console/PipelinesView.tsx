@@ -87,6 +87,9 @@ export default function PipelinesView() {
       const res = await fetch('/api/console/crm/pipelines')
       if (!res.ok) throw new Error(`Failed to fetch pipelines (${res.status})`)
       const data: PipelinesResponse = await res.json()
+      // No CRM this account may use: show "Connect the CRM you already have" instead of an error.
+      const gate = data as unknown as { planRequired?: boolean; message?: string }
+      if (gate.planRequired && gate.message) setError(gate.message)
       setPipelines(data.pipelines || [])
       if (data.pipelines?.length > 0 && !selectedPipelineId) {
         setSelectedPipelineId(data.pipelines[0].id)

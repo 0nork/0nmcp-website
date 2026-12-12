@@ -173,7 +173,8 @@ async function autoProvisionCLIUser(userId: string, email: string, fullName: str
     .eq('id', userId)
     .single()
 
-  // 1. CRM contact + sub-account
+  // 1. CRM sub-account — provisionUser() creates one only on a $97+/mo plan
+  //    (or owner/admin); a free CLI sign-up gets nothing here by design.
   if (!profile?.crm_contact_id) {
     try {
       const existing = await getUserCrmAccount(userId).catch(() => null)
@@ -185,6 +186,7 @@ async function autoProvisionCLIUser(userId: string, email: string, fullName: str
           company: profile?.company || '',
         })
         if (result.success) console.log(`[device-auth] CRM provisioned: ${email} → ${result.locationId}`)
+        else if (result.planRequired) console.log(`[device-auth] No CRM sub-account for ${email}: no $97+/mo plan`)
       }
     } catch (err) {
       console.error('[device-auth] CRM provision failed:', err instanceof Error ? err.message : err)

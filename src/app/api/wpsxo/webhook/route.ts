@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
+import { checkoutQualifiesForCrm } from '@/lib/crm-eligibility'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '')
 const WEBHOOK_SECRET = process.env.WPSXO_WEBHOOK_SECRET || process.env.STRIPE_WEBHOOK_SECRET || ''
@@ -63,9 +64,12 @@ async function handleCheckout(session: Stripe.Checkout.Session) {
     userId = newUser?.user?.id || null
   }
 
-  // 3. Auto-provision CRM sub-location
+  // 3. CRM sub-location — only when this checkout is a paid plan of $97/mo or
+  //    more. A plugin licence (or a $0 trial) is the app layer: it does not
+  //    include a CRM account (owner ruling 2026-12-12, "free app, paid CRM").
   let crmLocationId = ''
-  try {
+  const crmEligible = await checkoutQualifiesForCrm(session.id, session.payment_status)
+  if (crmEligible) try {
     const crmRes = await fetch(`${CRM_API}/locations/`, {
       method: 'POST',
       headers: {

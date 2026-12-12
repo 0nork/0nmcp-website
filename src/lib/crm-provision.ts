@@ -4,11 +4,15 @@
  *
  * Flow:
  * 1. Create user in the 0nMCP CRM sub-account
- * 2. Trigger the auto-provisioning workflow (creates sub-location)
+ * 2. Trigger the auto-provisioning workflow (creates sub-location) — ONLY for an
+ *    account on an active plan of $97/mo or more, or owner/admin. A free or
+ *    sub-$97 account is recorded as a contact and gets no sub-location
+ *    (owner ruling 2026-12-12, "free app, paid CRM"; see lib/crm-eligibility.ts).
  * 3. Store sub-location ID on the user's profile
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { checkCrmEligibility } from '@/lib/crm-eligibility'
 
 const CRM_BASE = 'https://services.leadconnectorhq.com'
 const CRM_VERSION = '2021-07-28'
@@ -204,7 +208,12 @@ export async function provisionNewUser(data: {
     crmContactId: contact.contactId,
   })
 
-  // 3. Trigger provisioning workflow (creates sub-location)
+  // 3. Trigger provisioning workflow (creates sub-location) — $97+/mo plans only
+  const eligibility = await checkCrmEligibility(data.userId)
+  if (!eligibility.eligible) {
+    console.log(`[crm-provision] No sub-location for ${email}: ${eligibility.reason}`)
+    return { contactId: contact.contactId, provisioned: false }
+  }
   const triggered = await triggerProvisioningWorkflow(contact.contactId, email!)
 
   console.log(`[crm-provision] Done: contact=${contact.contactId}, isNew=${contact.isNew}, workflowTriggered=${triggered}`)

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { getUserCrmConfig, getCrmHeaders, CRM_BASE } from '@/lib/crm/config'
+import { getUserCrmConfig, getCrmHeaders, CRM_BASE, isPlanRequired, crmPlanRequiredResponse } from '@/lib/crm/config'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
   if (!config) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  if (isPlanRequired(config)) return crmPlanRequiredResponse(config, { contacts: [], total: 0, page: 1 })
 
   const { searchParams } = request.nextUrl
   const query = searchParams.get('query') || ''
@@ -93,6 +94,7 @@ export async function POST(request: NextRequest) {
   if (!config) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  if (isPlanRequired(config)) return crmPlanRequiredResponse(config)
 
   let body: Record<string, unknown>
   try {
@@ -164,6 +166,7 @@ export async function PUT(request: NextRequest) {
   if (!config) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  if (isPlanRequired(config)) return crmPlanRequiredResponse(config)
 
   let body: Record<string, unknown>
   try {
@@ -234,6 +237,7 @@ export async function DELETE(request: NextRequest) {
   if (!config) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  if (isPlanRequired(config)) return crmPlanRequiredResponse(config)
 
   const { searchParams } = request.nextUrl
   const contactId = searchParams.get('contactId')

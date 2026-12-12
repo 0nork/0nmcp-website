@@ -70,7 +70,7 @@ const FAQS = [
   },
   {
     q: 'What is included in the US-based agency CRM?',
-    a: 'Contacts, pipelines, conversations, calendars and billing — the full operating layer, white-labelled, with the AI already wired in rather than bolted on afterwards.',
+    a: 'Contacts, pipelines, conversations, calendars and billing — the full operating layer, white-labelled, with the AI already wired in rather than bolted on afterwards. CRM accounts start at $97/mo and are not part of any free plan.',
   },
   {
     q: 'Do you do consulting, or only software?',

@@ -2913,12 +2913,11 @@
       "display_order": 50,
       "status": "live",
       "federation_source": "built-in",
-      "description_short": "Built-in CRM with 245 tools. Contacts, deals, pipelines, calendars, invoices, payments, social.",
-      "description_long": "The 0nMCP CRM is a full-featured customer relationship manager built directly into the platform. 245 individually registered MCP tools across 12 modules: auth (5), contacts (23), conversations (13), calendars (27), opportunities (14), invoices (20), payments (16), products (10), locations (24), social (35), users (24), and objects (34).",
+      "description_short": "245 tools for the CRM account you already have. Contacts, deals, pipelines, calendars, invoices, payments, social.",
+      "description_long": "The 0nMCP CRM module connects to a CRM account you already have; it does not include one. 245 individually registered MCP tools across 12 modules: auth (5), contacts (23), conversations (13), calendars (27), opportunities (14), invoices (20), payments (16), products (10), locations (24), social (35), users (24), and objects (34).",
       "sxo_keywords": [
         "crm automation",
         "crm integration",
-        "built-in crm",
         "crm workflow automation"
       ],
       "tool_count": 240,

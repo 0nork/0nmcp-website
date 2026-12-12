@@ -804,7 +804,7 @@
       "tagline": "Your AI controls your lights. Ours runs your business.",
       "description": "OpenClaw is an open-source personal AI assistant that manages files, controls smart homes, and automates personal computing tasks. It was recently flagged by Cisco as a 'security nightmare' for leaked credentials and malicious community skills. 0nMCP is a business AI operating system with 1,598+ tools, patent-pending encryption (0nVault), CRM integration, voice AI, and revenue-generating automations.",
       "competitor_summary": "OpenClaw is a locally-running AI assistant with ~80 skills for personal computing: file management, browser control, smart home, chat apps. Open source and free, but flagged by Cisco's security research team for critical vulnerabilities including leaked API keys, malicious community skills, prompt injection attacks, and zero built-in encryption. Has no business tools, no CRM, no payments, no voice AI.",
-      "pricing_compare": "OpenClaw is free and open source (BYO API keys). 0nMCP core is also free and open source. 0nCore (the business dashboard) starts at $80/mo with everything included.",
+      "pricing_compare": "OpenClaw is free and open source (BYO API keys). 0nMCP core is also free and open source. 0nCore (the business dashboard) starts at $80/mo and does not include a CRM account.",
       "key_differences": [
         {
           "feature": "Total tools",
@@ -843,7 +843,7 @@
         },
         {
           "feature": "Pipeline management",
-          "onmcp": "Full CRM pipeline with opportunity tracking",
+          "onmcp": "Pipeline and opportunity tracking in your own CRM",
           "competitor": "None"
         },
         {
@@ -868,7 +868,7 @@
         },
         {
           "feature": "Contact management",
-          "onmcp": "Full CRM with tags, custom fields, segmentation",
+          "onmcp": "Works with your own CRM: tags, custom fields, segmentation",
           "competitor": "None"
         },
         {
@@ -920,7 +920,7 @@
         },
         {
           "q": "Is 0nMCP open source like OpenClaw?",
-          "a": "Yes. The core 0nMCP server is Source-available and free on npm. 0nCore (the business dashboard) is a commercial product starting at $80/mo."
+          "a": "Yes. The core 0nMCP server is Source-available and free on npm. 0nCore (the business dashboard) is a commercial product starting at $80/mo. It does not include a CRM account."
         },
         {
           "q": "Which should I use?",

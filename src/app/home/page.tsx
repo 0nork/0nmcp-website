@@ -96,7 +96,7 @@ export default function HomePage() {
             name: 'Is 0nMCP free?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'The core 0nMCP server is Source-available and free forever. Managed platform plans start at $80/mo.',
+              text: 'The core 0nMCP server is Source-available and free forever. Managed platform plans start at $80/mo and do not include a CRM account.',
             },
           },
           {

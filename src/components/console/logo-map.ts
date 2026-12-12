@@ -18,7 +18,7 @@ const AVAILABLE_LOGOS = new Set([
   'calendly','canva','clickup','cloudflare','cockroachdb','cohere','convertkit','crm',
   'deepgram','devto','discord','docusign','dropbox','elevenlabs','facebook','fb_ads',
   'figma','freshbooks','freshdesk','ga4','gamma','gbusiness','gcal','gcloud','gdocs','gdrive',
-  'gemini','github','gmail','gmerchant','gohighlevel','google_ads','google_forms',
+  'gemini','github','gmail','gmerchant','google_ads','google_forms',
   'groq','gsearch','gsheets','gslides','gtasks','gtm','hubspot','instagram','intercom',
   'jira','jotform','lemlist','linear','linkedin','listkit','loom','m365','mailchimp',
   'mailgun','make','mcpfed','mistral','monday','mongodb','mulesoft','n8n','neon',

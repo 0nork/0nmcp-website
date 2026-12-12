@@ -97,7 +97,7 @@ export default function ExitIntent() {
             display: 'flex', justifyContent: 'center', gap: '1.5rem', marginBottom: '1.5rem',
             fontSize: '0.75rem', color: 'var(--text-muted)',
           }}>
-            {['5 Pages', 'CRM Included', 'Live in Days'].map(t => (
+            {['5 Pages', 'Live in Days'].map(t => (
               <span key={t} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                 <span style={{ color: '#6EE05A', fontWeight: 700 }}>&#10003;</span> {t}
               </span>

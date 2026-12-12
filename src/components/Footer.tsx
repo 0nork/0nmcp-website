@@ -33,7 +33,7 @@ const footerColumns = [
   {
     title: 'Developers',
     links: [
-      { label: 'Try Free', href: 'https://0ncore.com', external: true },
+      { label: 'Try Free', href: '/signup' },
       { label: 'npm', href: 'https://www.npmjs.com/package/0nmcp', external: true },
       { label: '.0n Standard', href: '/0n-standard' },
       { label: 'Builder', href: '/builder' },

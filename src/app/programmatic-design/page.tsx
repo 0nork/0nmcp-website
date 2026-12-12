@@ -162,7 +162,7 @@ export default function ProgrammaticDesignPage() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="h-12 px-7 text-base font-bold">
               <a href="https://0ncore.com" target="_blank" rel="noopener">
-                Try 0nCore Free
+                Explore 0nCore
               </a>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 px-7">

@@ -6,7 +6,8 @@ import { provisionUser } from '@/lib/crm-provisioning'
  * POST /api/onboarding/complete
  * Atomically marks onboarding as complete for the current user.
  * Triggered from the final step of the onboarding wizard.
- * Also auto-provisions CRM sub-account for Agent Studio.
+ * Also provisions a CRM sub-account, but only for an account on a $97+/mo plan
+ * (or owner/admin) — provisionUser() checks the plan and creates nothing otherwise.
  */
 export async function POST() {
   const supabase = await createSupabaseServer()
@@ -31,7 +32,7 @@ export async function POST() {
     return NextResponse.json({ error: updateErr.message }, { status: 500 })
   }
 
-  // Auto-provision CRM sub-account for Agent Studio (fire and forget)
+  // CRM sub-account for a $97+/mo plan only — gated inside provisionUser (fire and forget)
   const { data: profile } = await supabase
     .from('profiles')
     .select('email, full_name, company')

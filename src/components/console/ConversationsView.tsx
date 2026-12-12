@@ -74,6 +74,9 @@ export default function ConversationsView() {
       const res = await fetch('/api/console/crm/conversations')
       if (!res.ok) throw new Error(`Failed to fetch conversations (${res.status})`)
       const data: ConversationsResponse = await res.json()
+      // No CRM this account may use: show "Connect the CRM you already have" instead of an error.
+      const gate = data as unknown as { planRequired?: boolean; message?: string }
+      if (gate.planRequired && gate.message) setError(gate.message)
       setConversations(data.conversations || [])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load conversations')

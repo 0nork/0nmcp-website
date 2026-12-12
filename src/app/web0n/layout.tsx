@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     default: 'web0n — Professional Websites Built in Days',
     template: '%s | web0n',
   },
-  description: 'Your business website, built in days, not months. 5-page professional website with CRM, booking, and SEO — $1,997 flat rate.',
+  description: 'Your business website, built in days, not months. 5-page professional website with booking and SEO — $1,997 flat rate. Does not include a CRM account.',
   metadataBase: new URL('https://web0n.com'),
   icons: {
     icon: '/brand/web0n-icon.jpg',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'web0n — Professional Websites Built in Days',
-    description: 'Your business website, built in days, not months. 5-page professional website with CRM, booking, and SEO — $1,997.',
+    description: 'Your business website, built in days, not months. 5-page professional website with booking and SEO — $1,997.',
     url: 'https://web0n.com',
     siteName: 'web0n',
     type: 'website',

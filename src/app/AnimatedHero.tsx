@@ -293,7 +293,7 @@ export default function AnimatedHero() {
             transition: 'transform 0.2s, background 0.2s',
           }}
         >
-          Try 0nCore Free
+          Explore 0nCore
         </Link>
       </div>
 

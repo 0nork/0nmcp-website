@@ -59,7 +59,7 @@ export default function ZeroNLivePage() {
                 textDecoration: 'none',
               }}
             >
-              Open 0nCore Free →
+              Open 0nCore →
             </a>
           </div>
 
@@ -141,7 +141,6 @@ GITHUB_TOKEN=ghp_...
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[
               { title: 'Zero-Knowledge Capability Proxy', desc: 'Credentials borrowed in-memory, wiped after each call. Never in logs, never at rest.', color: '#6EE05A' },
-              { title: 'CRM Auto-Provisioning', desc: 'Register an account and get a full CRM sub-account generated automatically via API.', color: '#00d4ff' },
               { title: 'Outreach Enricher', desc: 'Upload a CSV, AI enriches each lead with location hooks, competitors, reviews, pain points. Generate email sequences.', color: '#a78bfa' },
               { title: 'Guided Workflow Builder', desc: '5-step builder: Trigger → Action → Configure → Output → Turn it 0n. Connects to 106 services.', color: '#f59e0b' },
               { title: 'OAuth SSO', desc: '7 providers (Google, GitHub, Slack, Stripe, Zoom, HubSpot, Microsoft). Click to connect, no API keys needed.', color: '#ff6b35' },

@@ -526,7 +526,7 @@
     },
     "src/app/api/console/0ncode/route.ts": {
       "access": "user",
-      "why": "resolveAuth (0n_ token or verified session). Any free account runs unmetered platform AI (OpenAI fallback, up to 8192 tokens, several calls)."
+      "why": "resolveAuth (0n_ token or verified session); platform AI capped at 30 requests per person per hour (api_rate_limit_hit)."
     },
     "src/app/api/console/account/route.ts": {
       "access": "user",
@@ -670,7 +670,7 @@
     },
     "src/app/api/console/landing-pages/route.ts": {
       "access": "user",
-      "why": "resolveAuth; caller locationId reads location_branding; unmetered platform AI (16384 tokens)."
+      "why": "resolveAuth; a body locationId counts only if ownsLocation; platform AI capped at 10 pages per person per hour."
     },
     "src/app/api/console/locations/route.ts": {
       "access": "user",

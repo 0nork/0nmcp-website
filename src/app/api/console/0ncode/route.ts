@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveAuth } from '@/lib/token-auth'
+import { rateLimit, tooMany } from '@/lib/security/guards'
 
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent'
 
@@ -108,6 +109,8 @@ export async function POST(request: NextRequest) {
   if (!auth) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  // Capped per person: one request can run up to four calls on the platform's AI keys.
+  if (!(await rateLimit(`ai:0ncode:${auth.userId}`, 30, 3600))) return tooMany()
 
   let body: { prompt?: string; mode?: string; currentHtml?: string; styleName?: string }
   try {

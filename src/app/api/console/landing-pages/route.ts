@@ -21,6 +21,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveAuth } from '@/lib/token-auth'
 import { createClient } from '@supabase/supabase-js'
 import { hasLocationPit } from '@/lib/crm-pits'
+import { ownsLocation, rateLimit, tooMany } from '@/lib/security/guards'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 
@@ -130,6 +131,8 @@ async function generateLandingPage(prompt: string, brandColors: Record<string, s
 export async function POST(request: NextRequest) {
   const auth = await resolveAuth(request)
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // Capped per person: each page is one long call on the platform's AI keys.
+  if (!(await rateLimit(`ai:landing-pages:${auth.userId}`, 10, 3600))) return tooMany()
 
   const body = await request.json()
   const { prompt, brandColors, includeForm, includeBooking, bookingUrl } = body
@@ -138,8 +141,12 @@ export async function POST(request: NextRequest) {
 
   const admin = getAdmin()
 
-  // Resolve location
-  let locationId = body.locationId
+  // Resolve location. A location id from the body counts only if it is on the
+  // caller's account; otherwise the caller's own account location is used.
+  let locationId: string | undefined =
+    body.locationId && (await ownsLocation({ id: auth.userId, email: undefined }, body.locationId))
+      ? String(body.locationId)
+      : undefined
   if (!locationId) {
     const { data: account } = await admin
       .from('user_crm_accounts')

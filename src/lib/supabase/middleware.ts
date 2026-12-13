@@ -1,4 +1,4 @@
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@/lib/supabase/verify-session'
 import { NextResponse, type NextRequest } from 'next/server'
 
 /**

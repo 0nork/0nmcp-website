@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@/lib/supabase/verify-session'
 import { cookies } from 'next/headers'
 
 export async function POST(req: NextRequest): Promise<NextResponse> {

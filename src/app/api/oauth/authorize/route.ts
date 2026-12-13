@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@/lib/supabase/verify-session'
 import { cookies } from 'next/headers'
 import {
   getClient,

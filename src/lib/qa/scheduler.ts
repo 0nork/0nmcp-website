@@ -4,7 +4,7 @@
 // Automated distribution scheduling with rate limiting and Supabase persistence
 // =============================================================================
 
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@/lib/supabase/verify-session'
 import { cookies } from 'next/headers'
 import { PlatformId, PLATFORMS, GeneratedContent, DistributionStatus } from './types'
 

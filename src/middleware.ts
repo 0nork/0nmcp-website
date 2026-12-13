@@ -1,4 +1,4 @@
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@/lib/supabase/verify-session'
 import { NextResponse, type NextRequest } from 'next/server'
 
 const WEB0N_HOSTS = ['web0n.com', 'www.web0n.com']

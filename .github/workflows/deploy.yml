@@ -50,6 +50,12 @@ jobs:
       - name: No credentials in source
         run: node scripts/check-committed-secrets.mjs
 
+      # Every server Supabase client must verify the session with the auth
+      # server (src/lib/supabase/verify-session.ts). A client made straight from
+      # '@supabase/ssr' trusts the cookie, so the deploy stops here.
+      - name: Server sign-in is verified
+        run: node scripts/check-route-auth.mjs
+
       - name: Enable corepack (pnpm/yarn support)
         run: |
           corepack enable

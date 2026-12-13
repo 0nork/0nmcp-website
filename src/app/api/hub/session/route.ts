@@ -3,7 +3,7 @@
 // already trusted, and — if not — an IKY challenge question drawn from the user's
 // own profile (something only they'd easily know). VIP/admin bypass all gates.
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@/lib/supabase/verify-session'
 import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 import { getUserVaultServices } from '@/lib/vault-bridge'

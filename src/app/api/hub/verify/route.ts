@@ -3,7 +3,7 @@
 // partial names (it must be EASY for the real person, hard for anyone else).
 // On success, trusts this device for 30 days.
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@/lib/supabase/verify-session'
 import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 import { getUserVaultServices } from '@/lib/vault-bridge'

@@ -16,6 +16,7 @@ import {
 } from '@/lib/store/stripe'
 import { processQueue, getQueueStats, handleManualProvision } from '@/lib/store/provisioner'
 import { executeStoreTool, getStoreToolManifest } from '@/lib/store/mcp-tools'
+import { verifyBearerToken } from '@/lib/mcp/auth'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -32,19 +33,18 @@ async function getAuthContext(request: NextRequest) {
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.slice(7)
     
-    // Verify JWT against our JWKS
-    // This would use the verifyBearerToken from apps-sdk/server/auth.ts
-    try {
-      // For now, decode and trust (in production, verify signature)
-      const payload = JSON.parse(atob(token.split('.')[1]))
-      return {
-        userId: payload.sub,
-        email: payload.email,
-        isAuthenticated: true
-      }
-    } catch {
-      return { userId: '', email: '', isAuthenticated: false }
+    // A bearer token is believed only after its signature checks out: first as
+    // a ChatGPT-app token (our JWKS), then as a Supabase access token (the auth
+    // server). Decoding the payload without verifying it lets anyone name any user.
+    const app = await verifyBearerToken(token)
+    if (app?.userId) {
+      return { userId: app.userId, email: app.email || '', isAuthenticated: true }
     }
+    const { data: { user: bearerUser } } = await supabase.auth.getUser(token)
+    if (bearerUser) {
+      return { userId: bearerUser.id, email: bearerUser.email || '', isAuthenticated: true }
+    }
+    return { userId: '', email: '', isAuthenticated: false }
   }
 
   // Check for Supabase session

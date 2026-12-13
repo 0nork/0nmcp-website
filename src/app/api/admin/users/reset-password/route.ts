@@ -14,7 +14,7 @@ async function checkAdmin(req: NextRequest) {
   const admin = getAdmin()
   if (!admin) return null
 
-  const { createServerClient } = await import('@supabase/ssr')
+  const { createServerClient } = await import('@/lib/supabase/verify-session')
   const supabase = createServerClient(supabaseUrl, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '', {
     cookies: { getAll: () => req.cookies.getAll().map(c => ({ name: c.name, value: c.value })) },
   })

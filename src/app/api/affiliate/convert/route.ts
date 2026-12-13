@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { safeEqual } from '@/lib/security/guards'
 
 const admin = () => createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,8 +15,8 @@ const admin = () => createClient(
  * Body: { referredUserId, paymentAmountCents, stripeInvoiceId, stripeSubscriptionId }
  */
 export async function POST(req: Request) {
-  const authHeader = req.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!key || !safeEqual(req.headers.get('authorization'), `Bearer ${key}`)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

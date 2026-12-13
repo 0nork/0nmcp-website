@@ -10,7 +10,6 @@
       "getAuthedUser",
       "getCurrentUser",
       "withAuth",
-      "authenticate",
       "verifyBearerToken",
       "verifySkillToken",
       "resolveUser",
@@ -48,7 +47,6 @@
       "verify[A-Za-z]*Signature",
       "constructEvent",
       "timingSafeEqual",
-      "createHmac",
       "ed25519",
       "Ed25519",
       "crypto\\.subtle\\.verify",
@@ -78,7 +76,6 @@
       "validateToken\\(",
       "resolveAuth\\(",
       "requireScope\\(",
-      "headers\\.get\\('authorization'\\)",
       "x-webhook-secret",
       "x-provision-secret",
       "verifyToken\\(",
@@ -92,6 +89,10 @@
     ]
   },
   "routes": {
+    "src/app/.well-known/0n-manifest.json/route.ts": {
+      "access": "public",
+      "why": "machine-readable manifest of the public LinkedIn tool definitions; no account data"
+    },
     "src/app/api/.well-known/jwks/route.ts": {
       "access": "public",
       "why": "Static JWKS public key; public by design"
@@ -206,11 +207,17 @@
     },
     "src/app/api/admin/sitemap-stats/route.ts": {
       "access": "admin",
-      "why": "Counts only (profiles/threads/listings); low \u2014 gated 2026-12-13"
+      "why": "Counts only (profiles/threads/listings); low — gated 2026-12-13"
     },
     "src/app/api/admin/tier-switch/route.ts": {
       "access": "admin",
-      "why": "Verified session + owner email; updates own plan only"
+      "why": "Verified session + owner email; updates own plan only",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "lists the plan names a POST accepts; static, reads no account"
+        }
+      }
     },
     "src/app/api/admin/todos/route.ts": {
       "access": "admin",
@@ -234,7 +241,7 @@
     },
     "src/app/api/affiliate/convert/route.ts": {
       "access": "service-token",
-      "why": "server-to-server credential"
+      "why": "internal call from the Stripe webhook: Bearer service key, constant-time compare, refused when the key is unset"
     },
     "src/app/api/affiliate/services/route.ts": {
       "access": "public",
@@ -402,7 +409,7 @@
     },
     "src/app/api/catalog/snapshot/route.ts": {
       "access": "service-token",
-      "why": "tier=full/live accepts house CRM keys (CRM_API_KEY/CRM_PIT/CRM_AGENT_STUDIO_KEY) as API keys, incl. ?apiKey= query string"
+      "why": "index tier public; full/live tiers need CATALOG_API_KEY or WEB0N_INTERNAL_API_KEY (Bearer or ?apiKey=), constant-time; house CRM keys are no longer accepted"
     },
     "src/app/api/certifications/route.ts": {
       "access": "admin",
@@ -478,7 +485,13 @@
     },
     "src/app/api/community/groups/route.ts": {
       "access": "user",
-      "why": "GET public list; POST verified session, created_by = caller."
+      "why": "GET public list; POST verified session, created_by = caller.",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "the public forum group list (names, descriptions, member counts) shown on /forum"
+        }
+      }
     },
     "src/app/api/community/profiles/[id]/route.ts": {
       "access": "public",
@@ -602,7 +615,7 @@
     },
     "src/app/api/console/crew/webhook/route.ts": {
       "access": "cron-secret|signed-webhook",
-      "why": "No signature/secret. Any event type in the map triggers every user's active crew_agents, inserts crew_runs, POSTs to ONMCP_URL, returns agent ids/names. \u2014 gated 2026-12-13"
+      "why": "No signature/secret. Any event type in the map triggers every user's active crew_agents, inserts crew_runs, POSTs to ONMCP_URL, returns agent ids/names. — gated 2026-12-13"
     },
     "src/app/api/console/crm/calendar/route.ts": {
       "access": "user",
@@ -770,7 +783,13 @@
     },
     "src/app/api/console/workflows/route.ts": {
       "access": "user",
-      "why": "GET is a public proxy to ONMCP_URL (unset -> localhost); POST verified session."
+      "why": "GET is a public proxy to ONMCP_URL (unset -> localhost); POST verified session.",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "proxies GET <ONMCP_URL>/workflows, a fixed server URL with no caller input; returns workflow names or an empty list"
+        }
+      }
     },
     "src/app/api/convert/route.ts": {
       "access": "user",
@@ -910,11 +929,23 @@
     },
     "src/app/api/execute/route.ts": {
       "access": "user",
-      "why": "resolveAuth: 0n_ token (access_tokens/profiles) or verified session. Platform env keys only for owner/admin (fixed 2026-12-12). Scoped-token `permissions` are never checked. GET lists tools (public)."
+      "why": "resolveAuth: 0n_ token (access_tokens/profiles) or verified session. Platform env keys only for owner/admin (fixed 2026-12-12). Scoped-token `permissions` are never checked. GET lists tools (public).",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "static list of the execution tools (names, descriptions, parameter shapes); runs nothing"
+        }
+      }
     },
     "src/app/api/extension/auth/route.ts": {
       "access": "user",
-      "why": "GET: verified session -> mints HMAC token (key EXTENSION_TOKEN_SECRET || SUPABASE_SERVICE_ROLE_KEY || 'extension-fallback-secret'); the api_tokens upsert targets columns that do not exist (platform, device_name) so nothing is stored. POST validates HMAC + DB row (always 'revoked' now)."
+      "why": "GET: verified session -> mints HMAC token (key EXTENSION_TOKEN_SECRET || SUPABASE_SERVICE_ROLE_KEY || 'extension-fallback-secret'); the api_tokens upsert targets columns that do not exist (platform, device_name) so nothing is stored. POST validates HMAC + DB row (always 'revoked' now).",
+      "methods": {
+        "POST": {
+          "access": "service-token",
+          "why": "validates an extension token: HMAC signature (verifyToken, constant time) and a live api_tokens row; answers the owner's name and avatar"
+        }
+      }
     },
     "src/app/api/extension/execute/route.ts": {
       "access": "service-token",
@@ -1078,7 +1109,7 @@
     },
     "src/app/api/marketplace/actions/execute/route.ts": {
       "access": "signed-webhook",
-      "why": "NO signature/auth. Installation check skipped when extras.locationId is omitted. Proxies any tool/workflow/AI prompt to ONMCP_HTTP_URL (default localhost:3001) with Bearer ONMCP_API_KEY. 0 executions ever logged; live only if ONMCP_HTTP_URL is configured (not verifiable without a side effect). \u2014 gated 2026-12-13"
+      "why": "NO signature/auth. Installation check skipped when extras.locationId is omitted. Proxies any tool/workflow/AI prompt to ONMCP_HTTP_URL (default localhost:3001) with Bearer ONMCP_API_KEY. 0 executions ever logged; live only if ONMCP_HTTP_URL is configured (not verifiable without a side effect). — gated 2026-12-13"
     },
     "src/app/api/marketplace/actions/fields/route.ts": {
       "access": "public",
@@ -1126,7 +1157,13 @@
     },
     "src/app/api/mcp/route.ts": {
       "access": "service-token",
-      "why": "server-to-server credential"
+      "why": "server-to-server credential",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "MCP endpoint self-description pointing callers at 0n3.app/mcp; runs no tool"
+        }
+      }
     },
     "src/app/api/oauth/authorize/route.ts": {
       "access": "user",
@@ -1242,7 +1279,7 @@
     },
     "src/app/api/provision/route.ts": {
       "access": "service-token",
-      "why": "x-provision-secret vs PROVISION_SECRET (unset in prod \u2192 always 401); Stripe check"
+      "why": "x-provision-secret vs PROVISION_SECRET (unset in prod → always 401); Stripe check"
     },
     "src/app/api/qa/distribute/route.ts": {
       "access": "admin",
@@ -1270,11 +1307,11 @@
     },
     "src/app/api/request-access/route.ts": {
       "access": "public",
-      "why": "public waitlist form \u2192 CRM contact + waitlist row (by design)"
+      "why": "public waitlist form → CRM contact + waitlist row (by design)"
     },
     "src/app/api/roi-calculator/route.ts": {
       "access": "public",
-      "why": "public lead form \u2192 CRM upsert by email + tags + note on any existing contact"
+      "why": "public lead form → CRM upsert by email + tags + note on any existing contact"
     },
     "src/app/api/runs/balance/route.ts": {
       "access": "user",
@@ -1286,7 +1323,7 @@
     },
     "src/app/api/runs/packs/route.ts": {
       "access": "public",
-      "why": "public price list"
+      "why": "the active Spark run packs and their prices, as shown on the pricing page"
     },
     "src/app/api/runs/purchase/route.ts": {
       "access": "user",
@@ -1306,23 +1343,23 @@
     },
     "src/app/api/skill/config/route.ts": {
       "access": "public",
-      "why": "static JSON"
+      "why": "the static .claude.json project config the public skill installer writes"
     },
     "src/app/api/skill/dashboard/route.ts": {
       "access": "public",
-      "why": "static HTML"
+      "why": "the static single-file dashboard HTML the public skill installer writes; it signs in on its own"
     },
     "src/app/api/skill/download/route.ts": {
       "access": "public",
-      "why": "static SKILL.md"
+      "why": "the public 0nMCP SKILL.md file, as text, for curl installs"
     },
     "src/app/api/skill/install/route.ts": {
       "access": "public",
-      "why": "static shell script"
+      "why": "the public shell installer for the 0nMCP skill (curl | sh); static script"
     },
     "src/app/api/skill/runs/route.ts": {
       "access": "user",
-      "why": "verifySkillToken \u2192 auth.getUser(token)"
+      "why": "verifySkillToken → auth.getUser(token)"
     },
     "src/app/api/skill/session/route.ts": {
       "access": "user",
@@ -1342,7 +1379,7 @@
     },
     "src/app/api/slack/command/route.ts": {
       "access": "signed-webhook",
-      "why": "Slack HMAC v0 verified (fail-closed); runMCPCommand \u2192 /api/mcp/execute (MCP_API_KEY unset \u2192 401)"
+      "why": "Slack HMAC v0 verified (fail-closed); runMCPCommand → /api/mcp/execute (MCP_API_KEY unset → 401)"
     },
     "src/app/api/slack/commands/route.ts": {
       "access": "signed-webhook",
@@ -1350,7 +1387,7 @@
     },
     "src/app/api/slack/events/route.ts": {
       "access": "signed-webhook",
-      "why": "Slack HMAC verified; app_mention/DM \u2192 executeAction on platform env keys, no workspace/user allow-list"
+      "why": "Slack HMAC verified; app_mention/DM → executeAction on platform env keys, no workspace/user allow-list"
     },
     "src/app/api/slack/install/route.ts": {
       "access": "public",
@@ -1410,7 +1447,7 @@
     },
     "src/app/api/sxo-mutation-stream/route.ts": {
       "access": "public",
-      "why": "static content"
+      "why": "rotating homepage copy variants compiled into the app, polled by the homepage"
     },
     "src/app/api/sxo/audit/route.ts": {
       "access": "public",
@@ -1418,7 +1455,7 @@
     },
     "src/app/api/sxo/formula/route.ts": {
       "access": "public",
-      "why": "static templates"
+      "why": "the built-in SXO formula templates per industry; static, no account data"
     },
     "src/app/api/sxo/generate/route.ts": {
       "access": "public",
@@ -1430,11 +1467,17 @@
     },
     "src/app/api/telegram/setup/route.ts": {
       "access": "service-token",
-      "why": "POST needs Bearer TELEGRAM_WEBHOOK_SECRET (unset \u2192 500); GET public bot info"
+      "why": "operator only: Bearer TELEGRAM_WEBHOOK_SECRET (constant time) on both GET (bot and webhook info) and POST (register); 500 when unset"
     },
     "src/app/api/telegram/webhook/route.ts": {
       "access": "signed-webhook",
-      "why": "signed by the sender"
+      "why": "signed by the sender",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "static liveness answer (service name, status, version); reads nothing"
+        }
+      }
     },
     "src/app/api/token/route.ts": {
       "access": "user",
@@ -1458,7 +1501,7 @@
     },
     "src/app/api/training/leaderboard/route.ts": {
       "access": "public",
-      "why": "public stats"
+      "why": "the council training dashboard: knowledge counts and scores, milestones and the last 10 training runs; no per-person data"
     },
     "src/app/api/training/run/route.ts": {
       "access": "cron-secret|admin",
@@ -1502,7 +1545,13 @@
     },
     "src/app/api/web0n/automation/route.ts": {
       "access": "service-token",
-      "why": "server-to-server credential"
+      "why": "server-to-server credential",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "lists the built-in workflow definitions compiled into the app (ids, names, triggers); runs nothing"
+        }
+      }
     },
     "src/app/api/web0n/builder/assets/[...path]/route.ts": {
       "access": "public",
@@ -1538,7 +1587,13 @@
     },
     "src/app/api/webhooks/crm/route.ts": {
       "access": "cron-secret|signed-webhook",
-      "why": "scheduler (CRON_SECRET) or signed by the sender"
+      "why": "scheduler (CRON_SECRET) or signed by the sender",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "static liveness answer (status, service name, count); reads nothing"
+        }
+      }
     },
     "src/app/api/webhooks/supabase/route.ts": {
       "access": "signed-webhook",
@@ -1579,6 +1634,34 @@
     "src/app/api/wpsxo/webhook/route.ts": {
       "access": "signed-webhook",
       "why": "signed by the sender"
+    },
+    "src/app/chatgpt/widget/route.ts": {
+      "access": "public",
+      "why": "serves the static ChatGPT app widget HTML file shipped in the repo; takes no input"
+    },
+    "src/app/feed.xml/route.ts": {
+      "access": "public",
+      "why": "alias of /feed: RSS of already-published blog posts"
+    },
+    "src/app/feed/route.ts": {
+      "access": "public",
+      "why": "RSS feed of already-published blog posts (title, link, excerpt)"
+    },
+    "src/app/go/[slug]/route.ts": {
+      "access": "public",
+      "why": "affiliate redirect: looks up the service's stored affiliate URL (or our own integrations page) and redirects; no caller-supplied target"
+    },
+    "src/app/r/[name]/route.ts": {
+      "access": "public",
+      "why": "shadcn-CLI registry entry for one published 0n component; static schema from the repo"
+    },
+    "src/app/r/registry.json/route.ts": {
+      "access": "public",
+      "why": "shadcn-CLI registry index of the published 0n components; static"
+    },
+    "src/app/rss/route.ts": {
+      "access": "public",
+      "why": "alias of /feed: RSS of already-published blog posts"
     }
   }
 }

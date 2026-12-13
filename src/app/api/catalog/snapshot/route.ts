@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { safeEqual } from '@/lib/security/guards'
 import catalogSnapshot from '@/data/catalog-snapshot.json'
 
 export const dynamic = 'force-dynamic'
@@ -81,19 +82,16 @@ export async function GET(request: NextRequest) {
     }, { status: 401, headers })
   }
 
-  // Validate key against known keys
-  // For now: accept the platform keys (CRM PIT, Agent Studio key, or env-defined catalog keys)
-  const validKeys = new Set([
-    process.env.CRM_API_KEY,
-    process.env.CRM_PIT,
-    process.env.CRM_AGENT_STUDIO_KEY,
+  // Validate key against the catalogue's own keys. House CRM credentials are not
+  // catalogue keys and are not accepted here. Constant-time compare.
+  const validKeys = [
     process.env.CATALOG_API_KEY,
     process.env.WEB0N_INTERNAL_API_KEY,
-  ].filter(Boolean))
+  ].filter((k): k is string => !!k)
 
   // Also check Supabase for user-issued keys (future: catalog_api_keys table)
 
-  if (!validKeys.has(apiKey)) {
+  if (!validKeys.some((k) => safeEqual(apiKey, k))) {
     return NextResponse.json({
       error: 'Invalid API key',
       tier,

@@ -11,6 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { setWebhook, setMyCommands, getMe, getWebhookInfo, deleteWebhook } from '@/lib/telegram'
+import { safeEqual } from '@/lib/security/guards'
 
 const WEBHOOK_URL = 'https://0nmcp.com/api/telegram/webhook'
 
@@ -21,17 +22,21 @@ const BOT_COMMANDS = [
   { command: 'connect', description: 'Link your 0nmcp.com account' },
 ]
 
-export async function POST(req: NextRequest) {
-  // Auth check — require the webhook secret as Bearer token
-  const authHeader = req.headers.get('authorization')
+/** Bearer TELEGRAM_WEBHOOK_SECRET, constant time; 500 when the secret is not configured. */
+function refuse(req: NextRequest): NextResponse | null {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET
   if (!secret) {
     return NextResponse.json({ error: 'TELEGRAM_WEBHOOK_SECRET not configured' }, { status: 500 })
   }
-
-  if (authHeader !== `Bearer ${secret}`) {
+  if (!safeEqual(req.headers.get('authorization'), `Bearer ${secret}`)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  return null
+}
+
+export async function POST(req: NextRequest) {
+  const denied = refuse(req)
+  if (denied) return denied
 
   const body = await req.json().catch(() => ({}))
   const action = (body as { action?: string }).action || 'setup'
@@ -90,7 +95,10 @@ export async function POST(req: NextRequest) {
 }
 
 // GET — show current setup status (no auth needed, read-only)
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Bot id, webhook URL and its last error are for the operator, not the public.
+  const denied = refuse(req)
+  if (denied) return denied
   try {
     const me = await getMe()
     const info = await getWebhookInfo()

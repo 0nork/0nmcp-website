@@ -10,7 +10,9 @@
  * Flow:
  *  1. Create CRM contact in community location (every user)
  *  -- an ineligible account stops here: planRequired, no sub-account --
- *  2. Create sub-account (location) under agency using CRM_AGENCY_KEY
+ *  2. Create sub-account (location) under agency using CRM_AGENCY_KEY, with the
+ *     CRM_SNAPSHOT_ID snapshot when one is set. No own sub-account → the whole
+ *     call fails and is queued; it never falls back to a shared location.
  *  3. Fire Agent Studio agent to deploy KB + support agent to new location
  *  4. Store location_id, contact_id, agent_id in user_crm_accounts
  *  5. Update profiles with CRM references
@@ -22,6 +24,7 @@
 import { createClient } from '@supabase/supabase-js'
 import * as Sentry from '@sentry/nextjs'
 import { checkCrmEligibility, CRM_PLAN_REQUIRED_MESSAGE } from '@/lib/crm-eligibility'
+import { isSharedLocation } from '@/lib/crm/config'
 
 const API_BASE = 'https://services.leadconnectorhq.com'
 const API_VERSION = '2021-07-28'
@@ -129,6 +132,20 @@ export async function getUserCrmAccount(userId: string): Promise<UserCrmAccount 
   return data
 }
 
+// ── The user's OWN sub-account, or null ──
+// A user_crm_accounts row can still point at the platform's shared location
+// (older sign-ups fell back to it). That row is NOT the user's own CRM: code
+// that lists, creates or runs agents in the user's account must use this, so a
+// person without a sub-account of their own never acts inside a platform location.
+
+export async function getOwnCrmAccount(userId: string): Promise<UserCrmAccount | null> {
+  const account = await getUserCrmAccount(userId)
+  if (!account) return null
+  const locationId = String(account.location_id || '').trim()
+  if (!locationId || isSharedLocation(locationId)) return null
+  return { ...account, location_id: locationId }
+}
+
 // ── Read the user's CRM account (never creates one) ──
 // Read-only since 2026-12-12: chat and agent runs must not create a sub-account
 // as a side effect. Callers fall back to the shared agent location when this is
@@ -218,73 +235,62 @@ export async function provisionUser(params: {
     }
 
     // ── Step 2: Create sub-account (location) under agency ──
-    let newLocationId = communityLocationId // fallback to community if sub-account creation fails
+    // The account gets ITS OWN sub-account or nothing (2026-12-12). There is no
+    // fallback to the platform's shared location any more: a failed create or a
+    // missing agency key throws, the catch below queues a retry, and Steps 3-5
+    // never run against a location that is not this person's.
+    if (!process.env.CRM_AGENCY_KEY) {
+      throw new Error('CRM_AGENCY_KEY is not set, so no sub-account can be created')
+    }
 
-    if (process.env.CRM_AGENCY_KEY) {
-      try {
-        const locationName = params.company
-          ? `${params.company} — 0n`
-          : `${firstName} ${lastName} — 0n`.trim()
+    // A snapshot loads agents, KB, workflows, funnels, chat widget, pipeline and
+    // templates. It comes ONLY from CRM_SNAPSHOT_ID (no default id since
+    // 2026-12-12) and rides on the create call, the one moment the CRM attaches
+    // one: CreateLocationDto takes `snapshotId`; the update call does not.
+    const snapshotId = (process.env.CRM_SNAPSHOT_ID || '').trim()
 
-        const location = await retryWithBackoff(async () => {
-          const res = await fetch(`${API_BASE}/locations/`, {
-            method: 'POST',
-            headers: getCrmHeaders(true), // agency key
-            body: JSON.stringify({
-              companyId: process.env.CRM_COMPANY_ID || process.env.CRM_AGENCY_COMPANY_ID || '',
-              name: locationName,
-              email: params.email,
-              timezone: 'America/New_York',
-              country: 'US',
-              settings: {
-                allowDuplicateContact: false,
-                allowDuplicateOpportunity: false,
-              },
-            }),
-            signal: AbortSignal.timeout(20000),
-          })
-          if (!res.ok) {
-            const err = await res.text()
-            throw new Error(`Location create ${res.status}: ${err}`)
-          }
-          const data = await res.json()
-          return data.location || data
-        })
+    const locationName = params.company
+      ? `${params.company} — 0n`
+      : `${firstName} ${lastName} — 0n`.trim()
 
-        newLocationId = location.id || newLocationId
-        console.log(`[provision] Sub-account created: ${newLocationId} for ${params.email}`)
-
-        // ── Step 2b: Apply snapshot to new sub-location ──
-        // This loads ALL agents, KB, workflows, funnels, chat widget, pipeline, templates
-        const snapshotId = process.env.CRM_SNAPSHOT_ID || 'WHGzGLK0RKBFVAM439au'
-        try {
-          await retryWithBackoff(async () => {
-            const snapRes = await fetch(`${API_BASE}/locations/${newLocationId}`, {
-              method: 'PUT',
-              headers: getCrmHeaders(true), // agency key
-              body: JSON.stringify({
-                snapshotId,
-              }),
-              signal: AbortSignal.timeout(30000),
-            })
-            if (!snapRes.ok) {
-              const err = await snapRes.text()
-              throw new Error(`Snapshot apply ${snapRes.status}: ${err}`)
-            }
-            return snapRes.json()
-          })
-          console.log(`[provision] Snapshot ${snapshotId} applied to ${newLocationId}`)
-        } catch (snapErr) {
-          console.error('[provision] Snapshot apply failed (non-fatal):', snapErr instanceof Error ? snapErr.message : snapErr)
-          // Non-fatal — location still works, just without pre-loaded assets
-        }
-
-      } catch (err) {
-        console.error('[provision] Sub-account creation failed, using community location:', err instanceof Error ? err.message : err)
-        // Continue with community location as fallback
+    const location = await retryWithBackoff(async () => {
+      const res = await fetch(`${API_BASE}/locations/`, {
+        method: 'POST',
+        headers: getCrmHeaders(true), // agency key
+        body: JSON.stringify({
+          companyId: process.env.CRM_COMPANY_ID || process.env.CRM_AGENCY_COMPANY_ID || '',
+          name: locationName,
+          email: params.email,
+          timezone: 'America/New_York',
+          country: 'US',
+          settings: {
+            allowDuplicateContact: false,
+            allowDuplicateOpportunity: false,
+          },
+          ...(snapshotId ? { snapshotId } : {}),
+        }),
+        signal: AbortSignal.timeout(20000),
+      })
+      if (!res.ok) {
+        const err = await res.text()
+        throw new Error(`Location create ${res.status}: ${err}`)
       }
+      const data = await res.json()
+      return data.location || data
+    })
+
+    const newLocationId = String(location?.id || '').trim()
+    if (!newLocationId) {
+      throw new Error('Location create returned no location id')
+    }
+    if (isSharedLocation(newLocationId)) {
+      throw new Error(`Location create returned a platform location (${newLocationId}), refusing to bind ${params.email} to it`)
+    }
+    console.log(`[provision] Sub-account created: ${newLocationId} for ${params.email}`)
+    if (snapshotId) {
+      console.log(`[provision] Snapshot ${snapshotId} (CRM_SNAPSHOT_ID) sent with the create for ${newLocationId}`)
     } else {
-      console.log('[provision] No CRM_AGENCY_KEY — using community location')
+      console.warn(`[provision] NO SNAPSHOT: CRM_SNAPSHOT_ID is not set, so sub-account ${newLocationId} for ${params.email} was created without one`)
     }
 
     // ── Step 3: Fire Agent Studio agent to deploy KB + agent ──
@@ -324,7 +330,7 @@ export async function provisionUser(params: {
           plan: eligibility.reason,
           plan_monthly_usd: eligibility.monthlyUsd ?? null,
           agent_execution_id: agentExecutionId || null,
-          is_own_location: newLocationId !== communityLocationId,
+          is_own_location: true,
           company: params.company || null,
         },
       })

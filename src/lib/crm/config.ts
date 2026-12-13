@@ -20,8 +20,13 @@ export function isPlanRequired(c: CrmConfig | CrmPlanRequired): c is CrmPlanRequ
   return (c as CrmPlanRequired).planRequired === true
 }
 
-/** The platform's own locations. Only the owner / an admin may work in them. */
-function sharedLocationIds(): Set<string> {
+/**
+ * The platform's own locations. Only the owner / an admin may work in them, and
+ * no customer is ever bound to one (crm-provisioning.ts, the agent-studio
+ * console routes). Ids are trimmed: a stored id with a trailing newline must
+ * still match.
+ */
+export function sharedLocationIds(): Set<string> {
   return new Set(
     [
       process.env.CRM_LOCATION_ID,
@@ -32,6 +37,11 @@ function sharedLocationIds(): Set<string> {
       .map((v) => (v || '').trim())
       .filter(Boolean),
   )
+}
+
+export function isSharedLocation(id: string | null | undefined): boolean {
+  const v = (id || '').trim()
+  return !!v && sharedLocationIds().has(v)
 }
 
 /**

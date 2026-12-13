@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
-import { executeAgent } from '@/lib/agent-studio'
+import { executeAgent, listAgents } from '@/lib/agent-studio'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 import {
-  getOrCreateCrmAccount,
+  getOwnCrmAccount,
   getActiveSession,
   upsertSession,
   incrementExecutionCount,
@@ -14,8 +15,8 @@ export const runtime = 'nodejs'
 /**
  * POST /api/console/agent-studio/execute
  *
- * Execute a CRM Agent Studio agent.
- * Auto-provisions the user's CRM account if needed.
+ * Execute a CRM Agent Studio agent: the default assistant, or an agent in the
+ * user's own CRM sub-account. Never creates a CRM account.
  * Handles session persistence for multi-turn conversations.
  */
 export async function POST(request: NextRequest) {
@@ -45,11 +46,39 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Message is required' }, { status: 400 })
   }
 
-  // Auto-provision CRM account if user doesn't have one
-  const account = await getOrCreateCrmAccount(user.id)
+  // The user's OWN sub-account, if any. Never created here; a row that points
+  // at the shared platform location does not count as their own.
+  const account = await getOwnCrmAccount(user.id)
+  const sharedLocationId = (process.env.CRM_AGENT_STUDIO_LOCATION_ID || '').trim()
+  const defaultAgentId = (account?.default_agent_id || process.env.CRM_AGENT_STUDIO_AGENT_ID || '').trim()
+  const locationId = account?.location_id || sharedLocationId
 
-  const agentId = body.agentId || account?.default_agent_id || process.env.CRM_AGENT_STUDIO_AGENT_ID || ''
-  const locationId = account?.location_id || process.env.CRM_AGENT_STUDIO_LOCATION_ID || ''
+  // Which agent runs. The default assistant always may. Any other agent id
+  // from the request must be one listed in the user's OWN sub-account (the
+  // owner / an admin may also pick from the shared platform location); an id
+  // the user cannot list is refused, never run (2026-12-12).
+  let agentId = defaultAgentId
+  const requested = String(body.agentId || '').trim()
+  if (requested && requested !== defaultAgentId && requested !== (process.env.CRM_AGENT_STUDIO_AGENT_ID || '').trim()) {
+    const scope = account?.location_id || (await isOwnerOrAdmin(user.id) ? sharedLocationId : '')
+    if (!scope) {
+      return NextResponse.json({ error: 'That agent is not in your CRM account.' }, { status: 403 })
+    }
+    let listed = false
+    try {
+      const result = await listAgents(scope, { limit: 100 })
+      listed = (result.agents || []).some((a) => a.id === requested)
+    } catch (err) {
+      console.error('[agent-studio/execute] agent list failed:', err instanceof Error ? err.message : err)
+      return NextResponse.json({ error: 'Could not confirm that agent is in your CRM account. Try again.' }, { status: 502 })
+    }
+    if (!listed) {
+      return NextResponse.json({ error: 'That agent is not in your CRM account.' }, { status: 403 })
+    }
+    agentId = requested
+  } else if (requested) {
+    agentId = requested
+  }
 
   if (!agentId) {
     return NextResponse.json({ error: 'No agent available' }, { status: 404 })

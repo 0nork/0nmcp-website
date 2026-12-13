@@ -10,7 +10,9 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   const type = searchParams.get('type')
-  const redirect = searchParams.get('redirect') || '/0nboarding'
+  // Only a path on this site. `${origin}${redirect}` with redirect=".evil.example"
+  // or "@evil.example" lands on another host after sign-in (2026-12-13).
+  const redirect = sameSitePath(searchParams.get('redirect'), origin, '/0nboarding')
 
   if (code) {
     const supabase = await createSupabaseServer()
@@ -79,6 +81,18 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.redirect(`${origin}/login?error=auth_failed`)
+}
+
+/** A same-origin path + query + hash, or the fallback. Never another host. */
+function sameSitePath(raw: string | null, origin: string, fallback: string): string {
+  if (!raw) return fallback
+  try {
+    const u = new URL(raw, origin)
+    if (u.origin !== origin) return fallback
+    return `${u.pathname}${u.search}${u.hash}` || fallback
+  } catch {
+    return fallback
+  }
 }
 
 /**

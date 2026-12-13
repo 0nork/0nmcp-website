@@ -6,6 +6,11 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { locationPit, requireCrmPit } from '@/lib/crm-pits'
+import { createSupabaseServer } from '@/lib/supabase/server'
+import { getOwnCrmAccount } from '@/lib/crm-provisioning'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
+
+export const dynamic = 'force-dynamic'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 
@@ -18,8 +23,28 @@ function getPIT(locationId: string): string {
   return locationPit(locationId) ?? requireCrmPit('CRM_API_KEY')
 }
 
+/**
+ * Signed-in only. A person reads contacts from their OWN CRM sub-account; the
+ * owner / an admin may read any location the platform holds a key for.
+ */
+async function allowedLocation(req: NextRequest): Promise<{ locationId: string } | { status: number; error: string }> {
+  const supabase = await createSupabaseServer()
+  const user = supabase ? (await supabase.auth.getSession()).data.session?.user ?? null : null
+  if (!user) return { status: 401, error: 'Not authenticated' }
+
+  const asked = (req.nextUrl.searchParams.get('locationId') || '').trim()
+  if (await isOwnerOrAdmin(user.id)) return { locationId: asked || 'nphConTwfHcVE1oA0uep' }
+
+  const own = (await getOwnCrmAccount(user.id))?.location_id?.trim() || ''
+  if (!own) return { status: 403, error: 'Connect your own CRM to see its contacts.' }
+  if (asked && asked !== own) return { status: 403, error: 'You can only see contacts in your own CRM.' }
+  return { locationId: own }
+}
+
 export async function GET(req: NextRequest) {
-  const locationId = req.nextUrl.searchParams.get('locationId') || 'nphConTwfHcVE1oA0uep'
+  const gate = await allowedLocation(req)
+  if ('error' in gate) return NextResponse.json({ error: gate.error }, { status: gate.status })
+  const locationId = gate.locationId
   const search = req.nextUrl.searchParams.get('search') || ''
   const limit = parseInt(req.nextUrl.searchParams.get('limit') || '20')
   const startAfter = req.nextUrl.searchParams.get('startAfter') || ''

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 interface FAQSectionProps {
   triggerName: string
@@ -119,7 +120,7 @@ export default function FAQSection({
 
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }}
         />
       </div>
     </section>

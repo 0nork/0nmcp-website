@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { callAIChat } from '@/lib/ai-provider'
 import servicesData from '@/data/services.json'
+import { requireUser, rateLimit, tooMany } from '@/lib/security/guards'
 
 // ONLY WHAT THE ORCHESTRATOR CAN ACTUALLY RUN.
 // This string IS the model's world: it will not name a service it cannot see
@@ -95,6 +96,11 @@ Use \`"service": "internal"\` with one of these actions: ${INTERNAL_ACTIONS}
 10. Respond conversationally first, then provide the .0n file in a json code fence`
 
 export async function POST(request: NextRequest) {
+  // Signed-in only, and capped per person: every call spends the platform's AI keys.
+  const { user: aiCaller, denied: aiDenied } = await requireUser()
+  if (aiDenied) return aiDenied
+  if (!(await rateLimit(`ai:builder:${aiCaller.id}`, 30, 3600))) return tooMany()
+
   // BYOK: Require authenticated user
   const supabase = await createSupabaseServer()
   if (!supabase) {

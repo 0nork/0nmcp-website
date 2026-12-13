@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { generateBlogPost } from '@/lib/cro9/blog-generator'
 import { saveDraft } from '@/lib/cro9/publisher'
 import type { ContentBrief, ActionBucket } from '@/lib/cro9/types'
+import { requireAdmin } from '@/lib/security/guards'
 
 /**
  * POST /api/blog/generate
@@ -16,6 +17,9 @@ import type { ContentBrief, ActionBucket } from '@/lib/cro9/types'
  * - wordCount?: { min: number; max: number }
  */
 export async function POST(request: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const {

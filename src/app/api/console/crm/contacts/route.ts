@@ -199,7 +199,7 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${CRM_BASE}/contacts/${contactId}`, {
+    const res = await fetch(`${CRM_BASE}/contacts/${encodeURIComponent(String(contactId))}`, {
       method: 'PUT',
       headers: getCrmHeaders(config.pitToken),
       body: JSON.stringify(payload),
@@ -247,7 +247,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${CRM_BASE}/contacts/${contactId}`, {
+    const res = await fetch(`${CRM_BASE}/contacts/${encodeURIComponent(String(contactId))}`, {
       method: 'DELETE',
       headers: getCrmHeaders(config.pitToken),
       signal: AbortSignal.timeout(15000),

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateAndQueue } from '@/lib/content-engine'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -13,6 +14,8 @@ const CRON_SECRET = process.env.CRON_SECRET
  * or status='approved' for auto-posting.
  */
 export async function GET(request: NextRequest) {
+  if (!cronAuthorized(request)) return cronDenied()
+
   // Verify cron secret (Vercel sends this header)
   const authHeader = request.headers.get('authorization')
   if (CRON_SECRET && authHeader !== `Bearer ${CRON_SECRET}`) {

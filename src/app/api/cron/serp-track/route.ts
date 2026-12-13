@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { cronOrAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -38,14 +39,10 @@ interface ZenserpResponse {
  */
 export async function GET(request: Request) {
   // Verify cron secret or allow manual trigger from admin
-  const authHeader = request.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    // Also allow Vercel cron (no auth needed for Vercel internal crons)
-    const isVercelCron = request.headers.get('x-vercel-cron') === '1'
-    if (!isVercelCron && !authHeader?.includes(process.env.SUPABASE_SERVICE_ROLE_KEY || '___')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-  }
+  // Vercel cron sends Bearer CRON_SECRET; the admin "run now" button sends the
+  // admin's own session. A client-sent x-vercel-cron header proves nothing.
+  const denied = await cronOrAdmin(request)
+  if (denied) return denied
 
   if (!ZENSERP_API_KEY) {
     return NextResponse.json({ error: 'ZENSERP_API_KEY not configured' }, { status: 500 })

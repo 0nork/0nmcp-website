@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireUser, isAdminUser } from '@/lib/security/guards'
 
 /**
  * GET/PATCH/DELETE /api/marketplace/courses/drafts
@@ -20,6 +21,9 @@ function db() {
 
 // ── GET: List or fetch single draft ──────────────────────────────────
 export async function GET(request: NextRequest) {
+  const { user: caller, denied } = await requireUser()
+  if (denied) return denied
+  const callerIsAdmin = await isAdminUser(caller)
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
   const locationId = searchParams.get('locationId')
@@ -31,11 +35,9 @@ export async function GET(request: NextRequest) {
 
   // Single draft by ID
   if (id) {
-    const { data, error } = await supabase
-      .from('course_drafts')
-      .select('*')
-      .eq('id', id)
-      .single()
+    let one = supabase.from('course_drafts').select('*').eq('id', id)
+    if (!callerIsAdmin) one = one.eq('user_id', caller.id)
+    const { data, error } = await one.single()
 
     if (error || !data) {
       return NextResponse.json({ error: 'Draft not found' }, { status: 404 })
@@ -58,6 +60,7 @@ export async function GET(request: NextRequest) {
   if (status) {
     query = query.eq('generation_status', status)
   }
+  if (!callerIsAdmin) query = query.eq('user_id', caller.id)
 
   const { data, error, count } = await query
 
@@ -70,6 +73,9 @@ export async function GET(request: NextRequest) {
 
 // ── PATCH: Update a draft ────────────────────────────────────────────
 export async function PATCH(request: NextRequest) {
+  const { user: caller, denied } = await requireUser()
+  if (denied) return denied
+  const callerIsAdmin = await isAdminUser(caller)
   try {
     const body = await request.json()
     const { id, ...updates } = body
@@ -94,12 +100,9 @@ export async function PATCH(request: NextRequest) {
     }
 
     const supabase = db()
-    const { data, error } = await supabase
-      .from('course_drafts')
-      .update(safeUpdates)
-      .eq('id', id)
-      .select('*')
-      .single()
+    let upd = supabase.from('course_drafts').update(safeUpdates).eq('id', id)
+    if (!callerIsAdmin) upd = upd.eq('user_id', caller.id)
+    const { data, error } = await upd.select('*').single()
 
     if (error || !data) {
       return NextResponse.json({ error: 'Draft not found or update failed' }, { status: 404 })
@@ -114,6 +117,9 @@ export async function PATCH(request: NextRequest) {
 
 // ── DELETE: Remove a draft ───────────────────────────────────────────
 export async function DELETE(request: NextRequest) {
+  const { user: caller, denied } = await requireUser()
+  if (denied) return denied
+  const callerIsAdmin = await isAdminUser(caller)
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
 
@@ -122,10 +128,9 @@ export async function DELETE(request: NextRequest) {
   }
 
   const supabase = db()
-  const { error } = await supabase
-    .from('course_drafts')
-    .delete()
-    .eq('id', id)
+  let del = supabase.from('course_drafts').delete().eq('id', id)
+  if (!callerIsAdmin) del = del.eq('user_id', caller.id)
+  const { error } = await del
 
   if (error) {
     return NextResponse.json({ error: 'Failed to delete draft' }, { status: 500 })

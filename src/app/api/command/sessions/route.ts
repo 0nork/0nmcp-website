@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCommandDb } from '@/lib/command-db'
+import { requireAdmin } from '@/lib/security/guards'
 
 // GET /api/command/sessions — list session logs
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const limit = parseInt(req.nextUrl.searchParams.get('limit') || '10')
 
@@ -20,6 +24,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/command/sessions — log a session
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
 

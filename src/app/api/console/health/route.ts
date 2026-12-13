@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { STATS, STATS_DISPLAY } from '@/data/stats'
 import { ALL_PROVIDER_IDS, getProviderKey, type AIProviderId } from '@/lib/ai-provider'
+import { getVerifiedUser, isAdminUser } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -118,7 +119,13 @@ function buildTest(provider: AIProviderId, key: string): (() => Promise<Response
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Live provider calls cost money on every request and name which keys exist,
+  // so they run only for a verified admin who asks (?deep=1). Everyone else gets
+  // the cheap status the dashboard badge needs.
+  const deep = new URL(request.url).searchParams.get('deep') === '1'
+  const runLiveTests = deep && (await isAdminUser(await getVerifiedUser()))
+
   // ── 0nMCP local server check ──
   let mcpStatus: 'online' | 'cloud' = 'cloud'
   let mcpData: Record<string, unknown> | null = null
@@ -136,7 +143,7 @@ export async function GET() {
   }
 
   // ── Test all 10 AI providers in parallel ──
-  const providers: Array<{ name: AIProviderId; configured: boolean; keyPrefix?: string }> = []
+  const providers: Array<{ name: AIProviderId; configured: boolean }> = []
   const testPromises: Promise<TestResult>[] = []
 
   for (const id of ALL_PROVIDER_IDS) {
@@ -144,10 +151,11 @@ export async function GET() {
     providers.push({
       name: id,
       configured: !!key,
-      keyPrefix: key ? key.slice(0, 8) + '...' : undefined,
     })
 
-    if (key) {
+    if (!runLiveTests) {
+      testPromises.push(Promise.resolve({ name: id, ok: !!key, error: key ? undefined : 'no key', latency: 0 }))
+    } else if (key) {
       const testFn = buildTest(id, key)
       if (testFn) {
         testPromises.push(testProvider(id, testFn))
@@ -168,7 +176,7 @@ export async function GET() {
 
   const workingProviders = liveTests.filter(t => t.ok).length
 
-  console.log('[health] AI provider tests:', JSON.stringify(liveTests.map(t => ({
+  if (runLiveTests) console.log('[health] AI provider tests:', JSON.stringify(liveTests.map(t => ({
     name: t.name, ok: t.ok, status: t.status, latency: t.latency, error: t.error,
   }))))
 
@@ -184,7 +192,8 @@ export async function GET() {
       : `0nMCP Cloud — ${STATS_DISPLAY.tools} tools ready (AI providers not responding)`,
 
     ai_providers: providers,
-    ai_live_tests: liveTests,
+    ai_live_tests: runLiveTests ? liveTests : undefined,
+    ai_tested_live: runLiveTests,
     ai_summary: {
       total: ALL_PROVIDER_IDS.length,
       configured: providers.filter(p => p.configured).length,

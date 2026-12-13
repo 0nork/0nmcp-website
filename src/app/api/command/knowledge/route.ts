@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCommandDb } from '@/lib/command-db'
+import { requireAdmin } from '@/lib/security/guards'
 
 // GET /api/command/knowledge — search knowledge base
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const q = req.nextUrl.searchParams.get('q')
   const category = req.nextUrl.searchParams.get('category')
@@ -23,6 +27,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/command/knowledge — add a knowledge entry
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
 
@@ -38,6 +45,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH /api/command/knowledge — update an entry by id
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
   const { id, ...updates } = body

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAdmin } from '@/lib/content-engine'
 import { postContent } from '@/lib/poster'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -13,6 +14,8 @@ const CRON_SECRET = process.env.CRON_SECRET
  * and posts it to the target platforms.
  */
 export async function GET(request: NextRequest) {
+  if (!cronAuthorized(request)) return cronDenied()
+
   // Verify cron secret
   const authHeader = request.headers.get('authorization')
   if (CRON_SECRET && authHeader !== `Bearer ${CRON_SECRET}`) {

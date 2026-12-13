@@ -5,6 +5,7 @@ import servicesData from '@/data/services.json'
 import capabilitiesData from '@/data/capabilities.json'
 import ServiceIcon from '@/components/ServiceLogos'
 import { STATS_DISPLAY } from '@/data/stats'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 type Service = (typeof servicesData.services)[number]
 type Capability = (typeof capabilitiesData.capabilities)[number]
@@ -394,8 +395,8 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="homepage">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(howToJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
 
       {/* ── HERO ── */}
       <section className="hero-section" style={{ minHeight: '50vh', paddingTop: '7rem' }}>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,15 +15,11 @@ function getAdmin() {
  * GET /api/admin/onboarding — List experiments with funnel stats
  */
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const admin = getAdmin()
 
-  // Verify admin
-  const authCheck = await admin.from('profiles').select('role').eq('role', 'admin').limit(1)
-  if (!authCheck.data?.length) {
-    // Fallback: check cookie auth
-    const cookie = request.cookies.get('sb-access-token')?.value
-    if (!cookie) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
 
   const experimentId = request.nextUrl.searchParams.get('id')
 
@@ -100,6 +97,9 @@ export async function GET(request: NextRequest) {
  * POST /api/admin/onboarding — Create or update experiment
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const admin = getAdmin()
   const body = await request.json()
   const { action } = body

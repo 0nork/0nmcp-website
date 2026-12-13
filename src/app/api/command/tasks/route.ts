@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCommandDb } from '@/lib/command-db'
+import { requireAdmin } from '@/lib/security/guards'
 
 // GET /api/command/tasks — list tasks, filter by status/priority
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const status = req.nextUrl.searchParams.get('status')
   const category = req.nextUrl.searchParams.get('category')
@@ -21,6 +25,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/command/tasks — create a task card
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
 
@@ -39,6 +46,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH /api/command/tasks — update a task (by task_id in body)
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
   const { task_id, ...updates } = body

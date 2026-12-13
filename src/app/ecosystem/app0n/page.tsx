@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, Clock, Smartphone } from 'lucide-react'
 
 import InterestForm from './InterestForm'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 /**
  * app0n — coming soon.
@@ -58,7 +59,7 @@ const JSON_LD = {
 export default function App0nComingSoon() {
   return (
     <main className="min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(JSON_LD) }} />
 
       <div className="mx-auto max-w-3xl px-6 py-16">
         <Link href="/ecosystem" className="inline-flex items-center gap-1.5 text-sm text-white/50 transition hover:text-white/80">

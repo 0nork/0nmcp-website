@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { cookies } from 'next/headers'
 import { exchangeCode, fetchProfile, upsertConnection } from '@/lib/reddit/auth'
+import { getVerifiedUser } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -42,6 +43,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/console?reddit_error=state_expired', baseUrl))
     }
   } catch {
+    return NextResponse.redirect(new URL('/console?reddit_error=invalid_state', baseUrl))
+  }
+  // The state cookie only proves the same browser; the account must also match.
+  const sessionUser = await getVerifiedUser()
+  if (!sessionUser || sessionUser.id !== userId) {
     return NextResponse.redirect(new URL('/console?reddit_error=invalid_state', baseUrl))
   }
 

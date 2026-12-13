@@ -4,6 +4,7 @@ import servicesData from '@/data/services.json'
 import capabilitiesData from '@/data/capabilities.json'
 import glossaryData from '@/data/glossary.json'
 import comparisonsData from '@/data/comparisons.json'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,6 +18,9 @@ function getAdmin() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const services = servicesData.services.filter(s => !logicServices.includes(s.id)).length
   const capabilities = capabilitiesData.capabilities.length
   const glossary = glossaryData.terms.length

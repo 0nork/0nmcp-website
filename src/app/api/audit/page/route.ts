@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { safeFetch } from '@/lib/security/safe-fetch'
 
 /**
  * POST /api/audit/page — Single Page SXO Audit
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest) {
   // ── Fetch the page ──
   try {
     const start = Date.now()
-    const res = await fetch(targetUrl, {
+    const res = await safeFetch(targetUrl, {
       redirect: 'follow',
       signal: AbortSignal.timeout(15000),
       headers: { 'User-Agent': '0nAudit/1.0 (https://0nmcp.com/audit)' },

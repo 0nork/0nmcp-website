@@ -1,9 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
-
-const ADMIN_EMAILS = ['mike@rocketopp.com']
 
 function getAdmin() {
   return createClient(
@@ -16,6 +15,8 @@ function getAdmin() {
  * GET /api/admin/knowledge — list knowledge entries (with optional service_key filter)
  */
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
   const admin = getAdmin()
   const serviceKey = request.nextUrl.searchParams.get('service')
   const docType = request.nextUrl.searchParams.get('type')
@@ -39,13 +40,11 @@ export async function GET(request: NextRequest) {
  * POST /api/admin/knowledge — add or update a knowledge entry
  */
 export async function POST(request: NextRequest) {
+  // Verified admin session only. (A caller-supplied x-admin-email header used
+  // to be accepted here; these rows are pasted into the console AI's context.)
+  const denied = await requireAdmin()
+  if (denied) return denied
   const admin = getAdmin()
-
-  // Quick admin check via auth header
-  const authHeader = request.headers.get('x-admin-email')
-  if (!authHeader || !ADMIN_EMAILS.includes(authHeader)) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
 
   const body = await request.json()
   const { id, service_key, doc_type, title, content, url, section, tags, priority, is_active } = body
@@ -84,6 +83,8 @@ export async function POST(request: NextRequest) {
  * DELETE /api/admin/knowledge?id=xxx — delete a knowledge entry
  */
 export async function DELETE(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
   const admin = getAdmin()
   const id = request.nextUrl.searchParams.get('id')
 

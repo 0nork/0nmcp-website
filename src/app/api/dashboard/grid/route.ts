@@ -47,13 +47,13 @@ export async function GET(request: NextRequest) {
   if (threadId) {
     const { data: thread } = await admin
       .from('community_threads')
-      .select('*, profiles(id, full_name, email, karma, reputation_level, avatar_url)')
+      .select('*, profiles(id, full_name, karma, reputation_level, avatar_url)')
       .eq('id', threadId)
       .single()
 
     const { data: posts } = await admin
       .from('community_posts')
-      .select('*, profiles(id, full_name, email, karma, reputation_level, avatar_url)')
+      .select('*, profiles(id, full_name, karma, reputation_level, avatar_url)')
       .eq('thread_id', threadId)
       .order('created_at', { ascending: true })
 
@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
   // Fetch threads (optionally filtered by group)
   let threadsQuery = admin
     .from('community_threads')
-    .select('id, title, slug, body, score, reply_count, created_at, group_id, is_pinned, profiles(id, full_name, email, karma, reputation_level, avatar_url)')
+    .select('id, title, slug, body, score, reply_count, created_at, group_id, is_pinned, profiles(id, full_name, karma, reputation_level, avatar_url)')
     .order('is_pinned', { ascending: false })
     .order('hot_score', { ascending: false })
     .limit(30)

@@ -2,6 +2,7 @@ import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import servicesData from '@/data/services.json'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: 'Tool Reference — 1,598+ AI Tools Explained | 0nMCP',
@@ -41,8 +42,8 @@ export default function ToolsPage() {
   return (
     <div className="pt-28 pb-24 px-4 md:px-8">
       <div className="max-w-5xl mx-auto">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionJsonLd) }} />
 
         <nav className="text-xs mb-4 flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }} aria-label="Breadcrumb">
           <Link href="/" className="hover:underline">Home</Link>

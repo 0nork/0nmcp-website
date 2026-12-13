@@ -7,6 +7,7 @@ import {
   listWorkflows,
   getConnectedServices,
 } from '@/lib/workflow-builder'
+import { requireAdmin } from '@/lib/security/guards'
 
 /**
  * POST /api/workflows/agentic — Natural language → .0n workflow
@@ -19,6 +20,9 @@ import {
  *   workflowId: string (for activate)
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const body = await request.json()
   const { action, locationId } = body
 

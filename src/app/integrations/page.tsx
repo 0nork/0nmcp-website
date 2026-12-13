@@ -6,6 +6,7 @@ import Image from 'next/image'
 import servicesData from '@/data/services.json'
 import { SERVICE_LOGOS } from '@/components/builder/ServicePalette'
 import { STATS_DISPLAY } from '@/data/stats'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 /**
  * /integrations — Connections page
@@ -36,8 +37,8 @@ function StructuredData(): ReactNode {
     url: 'https://www.0nmcp.com/integrations', numberOfItems: allServices.length,
   }
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collection) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumb) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collection) }} />
   </>
 }
 

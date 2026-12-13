@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { isFlowAuthorized } from '@/lib/0nflow/auth'
+import { requireAdmin } from '@/lib/security/guards'
 import type { FlowDefinition } from '@/lib/0nflow/types'
 
 export const runtime = 'nodejs'
@@ -54,6 +55,11 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
+  // Flow definitions carry step config and owner emails: flow token or admin only.
+  if (!isFlowAuthorized(req).ok) {
+    const denied = await requireAdmin()
+    if (denied) return denied
+  }
   const supabase = createSupabaseAdmin()
   if (!supabase) return NextResponse.json({ error: 'DB not configured' }, { status: 500 })
 

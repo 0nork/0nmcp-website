@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getToken } from '@/lib/crm/token-store'
+import { requireLocation, isAdminUser } from '@/lib/security/guards'
 
 /**
  * POST /api/marketplace/courses/publish
@@ -37,6 +38,10 @@ export async function POST(request: NextRequest) {
     if (!draftId || !locationId) {
       return NextResponse.json({ error: 'draftId and locationId are required' }, { status: 400 })
     }
+    // The stored CRM key for locationId is used below, so the location must be the caller's.
+    const { user: caller, denied: notYours } = await requireLocation(locationId)
+    if (notYours) return notYours
+    const callerIsAdmin = await isAdminUser(caller)
 
     const supabase = db()
 
@@ -47,7 +52,7 @@ export async function POST(request: NextRequest) {
       .eq('id', draftId)
       .single()
 
-    if (draftErr || !draft) {
+    if (draftErr || !draft || (!callerIsAdmin && draft.user_id !== caller.id)) {
       return NextResponse.json({ error: 'Draft not found' }, { status: 404 })
     }
 

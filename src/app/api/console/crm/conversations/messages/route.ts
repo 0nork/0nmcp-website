@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${CRM_BASE}/conversations/${conversationId}/messages`, {
+    const res = await fetch(`${CRM_BASE}/conversations/${encodeURIComponent(String(conversationId))}/messages`, {
       method: 'GET',
       headers: getCrmHeaders(config.pitToken),
       signal: AbortSignal.timeout(15000),

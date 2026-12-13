@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { createWeb0nContact, createWeb0nOpportunity, createDepositInvoice, runDepositPaidAutomation } from '@/lib/web0n'
+import { clientIp, rateLimit, tooMany } from '@/lib/security/guards'
 
 const DEPOSIT_AMOUNT = 998.50
 
@@ -11,8 +12,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Database not configured' }, { status: 500 })
   }
 
-  // Auth is optional — guests can submit projects
+  // Auth is optional — guests can submit projects (capped per visitor)
   const user = (await supabase.auth.getSession()).data.session?.user ?? null
+  if (!(await rateLimit(`web0n-projects:${user?.id || clientIp(request)}`, 10, 3600))) return tooMany()
   const adminSupabase = createSupabaseAdmin()
   const db = adminSupabase || supabase
 

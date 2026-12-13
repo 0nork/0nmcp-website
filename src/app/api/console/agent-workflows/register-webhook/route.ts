@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveAuth } from '@/lib/token-auth'
 import { requireCrmPit } from '@/lib/crm-pits'
+import { requireAdmin } from '@/lib/security/guards'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_SITE_URL
@@ -35,6 +36,9 @@ const WEBHOOK_EVENTS = [
 ]
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const auth = await resolveAuth(request)
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

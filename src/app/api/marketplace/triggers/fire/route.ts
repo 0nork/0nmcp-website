@@ -10,13 +10,15 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { fireTrigger } from '@/lib/marketplace'
+import { cronAuthorized, safeEqual } from '@/lib/security/guards'
 
 export async function POST(req: NextRequest) {
   try {
     // Simple API key auth for internal calls
+    // Fails closed: with MARKETPLACE_INTERNAL_KEY unset nobody passes but the scheduler.
     const authHeader = req.headers.get('authorization')
     const apiKey = process.env.MARKETPLACE_INTERNAL_KEY
-    if (apiKey && authHeader !== `Bearer ${apiKey}`) {
+    if (!cronAuthorized(req) && !(apiKey && safeEqual(authHeader, `Bearer ${apiKey}`))) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { escapeHtml, safeHref, unescapeHtml } from '@/lib/security/html'
 
 interface Lesson {
   id: string
@@ -420,7 +421,8 @@ export default function ConsoleLessonPage() {
 }
 
 function markdownToHtml(md: string): string {
-  let html = md
+  // Escape first: lesson text must never become markup of its own.
+  let html = escapeHtml(md)
     .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre style="background:var(--jp-bg);border:1px solid var(--jp-border);border-radius:8px;padding:12px;overflow-x:auto;font-family:var(--font-mono);font-size:12px;line-height:1.5;margin:12px 0"><code>$2</code></pre>')
     .replace(/`([^`]+)`/g, '<code style="background:var(--border);padding:2px 5px;border-radius:3px;font-family:var(--font-mono);font-size:12px">$1</code>')
     .replace(/^### (.+)$/gm, '<h3 style="font-size:16px;font-weight:700;margin:20px 0 8px">$1</h3>')
@@ -428,7 +430,7 @@ function markdownToHtml(md: string): string {
     .replace(/^# (.+)$/gm, '<h1 style="font-size:22px;font-weight:700;margin:28px 0 12px">$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--jp-green)">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m: string, text: string, href: string) => `<a href="${escapeHtml(safeHref(unescapeHtml(href).trim()))}" target="_blank" rel="noopener" style="color:var(--jp-green)">${text}</a>`)
     .replace(/^- (.+)$/gm, '<li style="margin-left:20px;margin-bottom:4px">$1</li>')
     .replace(/\n\n/g, '</p><p style="margin-bottom:12px">')
 

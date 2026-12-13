@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
       // Fallback without join if FK name doesn't match
       const { data: fallback } = await getAdmin()
         .from('store_reviews')
-        .select('*')
+        .select('id, rating, review_text, is_verified_purchase, created_at')
         .eq('listing_id', listingId)
         .order('created_at', { ascending: false })
 

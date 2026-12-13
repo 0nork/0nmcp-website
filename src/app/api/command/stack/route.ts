@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCommandDb } from '@/lib/command-db'
+import { requireAdmin } from '@/lib/security/guards'
 
 // GET /api/command/stack — list all components and their status
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const status = req.nextUrl.searchParams.get('status')
   const revenue = req.nextUrl.searchParams.get('revenue_state')
@@ -20,6 +24,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/command/stack — register a component
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
 
@@ -35,6 +42,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH /api/command/stack — update component status
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
   const { component, ...updates } = body

@@ -2,6 +2,7 @@ import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import securityData from '@/data/security.json'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: 'Secure Transfer Protocol — Replay Prevention & Chain of Custody',
@@ -43,8 +44,8 @@ export default function TransferPage() {
   return (
     <div className="pt-28 pb-24 px-4 md:px-8">
       <div className="max-w-4xl mx-auto">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(howToJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
 
         <nav className="text-xs mb-4 flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }} aria-label="Breadcrumb">
           <Link href="/" className="hover:underline">Home</Link>

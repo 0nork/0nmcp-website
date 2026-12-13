@@ -1,6 +1,7 @@
 import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: 'Universal Capability Routing — 0nMCP',
@@ -280,7 +281,7 @@ export default function CapabilitiesPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <div className="homepage">
 

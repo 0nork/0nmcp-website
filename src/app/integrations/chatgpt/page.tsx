@@ -1,6 +1,7 @@
 import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: '0nMCP for ChatGPT — 16 AI Tools Inside OpenAI | 0nMCP',
@@ -237,7 +238,7 @@ const monoStyle: React.CSSProperties = {
 export default function ChatGPTIntegrationPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       {/* ── Breadcrumb ── */}
       <nav style={{ maxWidth: '1200px', margin: '0 auto', padding: '16px 24px 0' }}>

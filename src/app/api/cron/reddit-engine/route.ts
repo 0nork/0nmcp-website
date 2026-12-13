@@ -9,6 +9,7 @@ import {
   postToReddit,
 } from '@/lib/reddit-engine'
 import { createClient } from '@supabase/supabase-js'
+import { cronOrAdmin } from '@/lib/security/guards'
 
 function getAdmin() {
   return createClient(
@@ -31,11 +32,8 @@ function getAdmin() {
  * ?phase=scan|draft|post|track|learn|all (default: all)
  */
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get('authorization')
-  const cronSecret = process.env.CRON_SECRET
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const denied = await cronOrAdmin(request)
+  if (denied) return denied
 
   const phase = request.nextUrl.searchParams.get('phase') || 'all'
   const admin = getAdmin()

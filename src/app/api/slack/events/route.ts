@@ -15,6 +15,7 @@ import {
   getBotToken,
   postMessage,
 } from '@/lib/slack'
+import { slackTeamAllowed } from '@/lib/security/slack-allow'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -103,6 +104,10 @@ export async function POST(request: NextRequest) {
       const threadTs = event.thread_ts || event.ts
 
       if (!text) {
+        return NextResponse.json({ ok: true })
+      }
+
+      if (!(await slackTeamAllowed(teamId))) {
         return NextResponse.json({ ok: true })
       }
 

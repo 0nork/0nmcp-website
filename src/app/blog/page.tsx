@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import blogData from '@/data/blog-posts.json'
 import { STATS_DISPLAY } from '@/data/stats'
 import BlogSubscribe from '@/components/BlogSubscribe'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 interface BlogPost {
   slug: string
@@ -126,11 +127,11 @@ export default async function BlogPage() {
     <div style={{ paddingTop: '7rem', paddingBottom: '6rem', paddingLeft: '1rem', paddingRight: '1rem' }}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
 
       <div style={{ maxWidth: '72rem', margin: '0 auto' }}>

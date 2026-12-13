@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { enrichRow, type FieldKey, type CustomField, type LeadRow } from '@/lib/outreach-enricher'
 import { checkBalance, deductRuns, isOwner } from '@/lib/runs'
+import { requireUser, rateLimit, tooMany } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60 // Allow up to 60 seconds for enrichment
@@ -15,6 +16,11 @@ export const maxDuration = 60 // Allow up to 60 seconds for enrichment
  * Cost: 1 Spark per lead (owner bypass)
  */
 export async function POST(request: NextRequest) {
+  // Signed-in only, and capped per person: every call spends the platform's AI keys.
+  const { user: aiCaller, denied: aiDenied } = await requireUser()
+  if (aiDenied) return aiDenied
+  if (!(await rateLimit(`ai:outreach-enrich:${aiCaller.id}`, 60, 3600))) return tooMany()
+
   const supabase = await createSupabaseServer()
   if (!supabase) return NextResponse.json({ error: 'Not configured' }, { status: 500 })
 

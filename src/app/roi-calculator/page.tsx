@@ -2,6 +2,7 @@ import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import ROICalculator from '@/components/ROICalculator'
 import { STATS_DISPLAY } from '@/data/stats'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: 'ROI Calculator — How Much Can Your Agency Save? | 0nMCP',
@@ -74,7 +75,7 @@ export default function ROICalculatorPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       {/* Hero */}

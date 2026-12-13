@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,6 +12,9 @@ function getAdmin() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const supabase = getAdmin()
   const { data, error } = await supabase
     .from('admin_services')
@@ -24,6 +28,9 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const supabase = getAdmin()
   const body = await req.json()
   const { id, ...updates } = body

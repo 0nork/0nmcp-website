@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createSupabaseServer } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,6 +18,9 @@ function getAdmin() {
  * Admin-only (mike@rocketopp.com).
  */
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const supabase = await createSupabaseServer()
   if (!supabase) {
     return NextResponse.json({ error: 'Auth not configured' }, { status: 500 })

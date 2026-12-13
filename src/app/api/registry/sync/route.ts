@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 const REGISTRY_BASE = 'https://registry.modelcontextprotocol.io'
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronDenied()
+
   // This can be triggered by Vercel cron
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''

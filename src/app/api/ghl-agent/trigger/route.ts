@@ -13,6 +13,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { safeEqual, getVerifiedUser, rateLimit } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -183,25 +184,20 @@ async function sendBuildMessage(
 
 // ── Auth ──
 
-function authResult(req: NextRequest): { ok: boolean; mode: 'internal' | 'webhook' | null } {
-  const authHeader = req.headers.get('authorization')
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.slice(7)
-    if (token === process.env.WEB0N_INTERNAL_API_KEY) {
-      return { ok: true, mode: 'internal' }
-    }
+async function authResult(req: NextRequest): Promise<{ ok: boolean; mode: 'internal' | 'webhook' | null }> {
+  const internalKey = process.env.WEB0N_INTERNAL_API_KEY
+  if (internalKey && safeEqual(req.headers.get('authorization'), `Bearer ${internalKey}`)) {
+    return { ok: true, mode: 'internal' }
   }
 
-  const webhookSecret = req.headers.get('x-webhook-secret')
-  if (webhookSecret && webhookSecret === process.env.WEB0N_WEBHOOK_SECRET) {
+  if (safeEqual(req.headers.get('x-webhook-secret'), process.env.WEB0N_WEBHOOK_SECRET)) {
     return { ok: true, mode: 'webhook' }
   }
 
-  // Also allow authenticated Supabase users (console dashboard)
-  // Checked via cookie-based auth in the SiteBuilderView
-  const cookie = req.cookies.get('sb-access-token')?.value
-    || req.headers.get('cookie')?.includes('sb-')
-  if (cookie) {
+  // Console dashboard (SiteBuilderView): a session the auth server confirms,
+  // capped per person. The old test only looked for any cookie named sb-*.
+  const user = await getVerifiedUser()
+  if (user && (await rateLimit(`ghl-agent-trigger:${user.id}`, 20, 3600))) {
     return { ok: true, mode: 'internal' }
   }
 
@@ -211,7 +207,7 @@ function authResult(req: NextRequest): { ok: boolean; mode: 'internal' | 'webhoo
 // ── Route handlers ──
 
 export async function POST(req: NextRequest): Promise<NextResponse<TriggerResponse | { error: string }>> {
-  const auth = authResult(req)
+  const auth = await authResult(req)
   if (!auth.ok) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

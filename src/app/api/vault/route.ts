@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { deploySnapshot, calculateCompletion, getNextPromptField } from '@/lib/vault-snapshot'
+import { requireLocation } from '@/lib/security/guards'
 
 function db() {
   return createClient(
@@ -21,6 +22,8 @@ export async function GET(request: NextRequest) {
   if (!locationId) {
     return NextResponse.json({ error: 'locationId required' }, { status: 400 })
   }
+  const { denied: notYours } = await requireLocation(locationId)
+  if (notYours) return notYours
 
   if (wantPrompt) {
     const prompt = await getNextPromptField(locationId)
@@ -59,6 +62,8 @@ export async function POST(request: NextRequest) {
   if (!locationId) {
     return NextResponse.json({ error: 'locationId required' }, { status: 400 })
   }
+  const { denied: notYours } = await requireLocation(locationId)
+  if (notYours) return notYours
 
   const supabase = db()
 

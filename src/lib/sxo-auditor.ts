@@ -1,3 +1,4 @@
+import { safeFetch } from '@/lib/security/safe-fetch'
 /**
  * SXO Website Auditor
  *
@@ -409,7 +410,7 @@ export async function auditWebsite(url: string): Promise<AuditResult> {
   const domain = new URL(url).hostname
 
   // Fetch page
-  const res = await fetch(url, {
+  const res = await safeFetch(url, {
     signal: AbortSignal.timeout(15000),
     headers: {
       'User-Agent': '0nMCP-SXO-Auditor/1.0 (+https://www.0nmcp.com)',

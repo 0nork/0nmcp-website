@@ -5,6 +5,7 @@ import MarketplaceBrowser from '@/components/marketplace/MarketplaceBrowser'
 import servicesData from '@/data/services.json'
 import capabilitiesData from '@/data/capabilities.json'
 import { STATS_DISPLAY } from '@/data/stats'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 export const revalidate = 3600
 
@@ -100,8 +101,8 @@ export default async function MarketplacePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionJsonLd) }} />
 
       <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 1.5rem 4rem' }}>
         {/* Hero */}

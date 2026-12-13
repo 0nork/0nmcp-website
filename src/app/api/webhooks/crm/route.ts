@@ -17,6 +17,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { executeAction, type ExecutionResult } from '@/lib/execution-engine'
+import { verifyCrmRequest, describeRefusal } from '@/lib/crm/webhook-signature'
+import { cronAuthorized } from '@/lib/security/guards'
 
 function getAdmin() {
   return createClient(
@@ -52,8 +54,21 @@ export async function POST(request: NextRequest) {
   const startTime = Date.now()
   let payload: Record<string, unknown>
 
+  // Only two senders may run workflows here: the CRM itself (Ed25519 signature
+  // over the raw body, published key) and our own scheduler (Bearer CRON_SECRET,
+  // used by /api/cron/spa-scoring). Workflows run with the platform's keys, so
+  // an unsigned request is refused before anything is parsed or stored.
+  const rawBody = await request.text()
+  if (!cronAuthorized(request)) {
+    const sig = verifyCrmRequest(request.headers, rawBody)
+    if (!sig.ok) {
+      console.warn('[webhooks/crm] refused:', sig.reason, describeRefusal(request.headers, rawBody.length))
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
+    }
+  }
+
   try {
-    payload = await request.json()
+    payload = JSON.parse(rawBody)
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }

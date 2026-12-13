@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse }              from 'next/server'
 import { deactivateToken, reactivateToken }       from '@/lib/crm/token-store'
 import { createClient }                           from '@supabase/supabase-js'
-import crypto                                     from 'crypto'
+import { verifyCrmRequest, describeRefusal }   from '@/lib/crm/webhook-signature'
 
 function db() {
   return createClient(
@@ -28,24 +28,15 @@ interface CRMWebhookPayload {
   timestamp?: number
 }
 
-// ── HMAC-SHA256 signature verification ───────────────────────────────────────
-// Header: x-ghl-signature  (CRM platform sends this — header name is fixed)
-
-function verifySignature(rawBody: string, header: string | null): boolean {
-  const secret = process.env.CRM_WEBHOOK_SIGNING_SECRET
-  if (!secret) {
-    console.warn('[crm/webhook] CRM_WEBHOOK_SIGNING_SECRET not set')
-    return true // dev only — always set in production
-  }
-  if (!header) return false
-  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex')
-  return crypto.timingSafeEqual(Buffer.from(header, 'hex'), Buffer.from(expected, 'hex'))
-}
-
+// ── Signature: the CRM signs the raw body with Ed25519 under its PUBLISHED key
+// (lib/crm/webhook-signature.ts). There is no shared secret in that scheme; the
+// HMAC check that used to sit here passed everything while its env was unset.
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const rawBody = await req.text()
 
-  if (!verifySignature(rawBody, req.headers.get('x-ghl-signature'))) {
+  const sig = verifyCrmRequest(req.headers, rawBody)
+  if (!sig.ok) {
+    console.warn('[crm/webhook] refused:', sig.reason, describeRefusal(req.headers, rawBody.length))
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
   }
 
@@ -58,7 +49,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const { type, locationId, companyId, userId, appId } = payload
 
-  if (appId && appId !== process.env.CRM_APP_ID) {
+  // The signature above is the gate; the app id narrows it further once CRM_APP_ID is set.
+  const expectedApp = process.env.CRM_APP_ID
+  if (expectedApp && appId !== expectedApp) {
     return NextResponse.json({ error: 'Unknown appId' }, { status: 400 })
   }
 

@@ -17,6 +17,8 @@ import {
 import { processQueue, getQueueStats, handleManualProvision } from '@/lib/store/provisioner'
 import { executeStoreTool, getStoreToolManifest } from '@/lib/store/mcp-tools'
 import { verifyBearerToken } from '@/lib/mcp/auth'
+import { cronOrAdmin, cronAuthorized, safeEqual } from '@/lib/security/guards'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -66,6 +68,15 @@ async function getAuthContext(request: NextRequest) {
 // ============================================================================
 // ROUTE HANDLER
 // ============================================================================
+
+/** A store subscription id from the request must be one of the caller's own. */
+async function ownsStoreSubscription(userId: string, subscriptionId: unknown): Promise<boolean> {
+  if (!userId || typeof subscriptionId !== 'string' || !subscriptionId) return false
+  const admin = createSupabaseAdmin()
+  if (!admin) return false
+  const { data } = await admin.from('store_subscriptions').select('id').eq('id', subscriptionId).eq('user_id', userId).maybeSingle()
+  return !!data
+}
 
 export async function GET(
   request: NextRequest,
@@ -122,6 +133,9 @@ export async function GET(
         return NextResponse.json({ error: 'subscriptionId required' }, { status: 400 })
       }
 
+      if (!(await ownsStoreSubscription(auth.userId, subscriptionId))) {
+        return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
+      }
       const usage = await getUsageSummary(subscriptionId, 'current')
       return NextResponse.json({ usage })
     }
@@ -133,7 +147,7 @@ export async function GET(
 
     // GET /api/store/queue/stats - Get provisioning queue stats (admin)
     case 'queue/stats': {
-      // TODO: Add admin auth check
+      { const denied = await cronOrAdmin(request); if (denied) return denied }
       const stats = await getQueueStats()
       return NextResponse.json(stats)
     }
@@ -181,6 +195,9 @@ export async function POST(
       }
 
       const body = await request.json()
+      if (!(await ownsStoreSubscription(auth.userId, body.subscriptionId))) {
+        return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
+      }
       const result = await cancelSubscription(body.subscriptionId, body.immediately)
 
       if (!result.success) {
@@ -215,7 +232,7 @@ export async function POST(
     case 'queue/process': {
       // Verify cron secret
       const cronSecret = request.headers.get('x-cron-secret')
-      if (cronSecret !== process.env.CRON_SECRET) {
+      if (!cronAuthorized(request) && !safeEqual(cronSecret, process.env.CRON_SECRET)) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }
 
@@ -225,7 +242,7 @@ export async function POST(
 
     // POST /api/store/queue/retry - Retry failed provisioning (admin)
     case 'queue/retry': {
-      // TODO: Add admin auth check
+      { const denied = await cronOrAdmin(request); if (denied) return denied }
       const body = await request.json()
       const result = await handleManualProvision(body.subscriptionId)
       return NextResponse.json(result)

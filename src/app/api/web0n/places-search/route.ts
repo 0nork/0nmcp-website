@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { clientIp, rateLimit, tooMany } from '@/lib/security/guards'
 
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY || ''
 
@@ -6,6 +7,11 @@ export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get('q')
   if (!query || query.length < 3) {
     return NextResponse.json({ results: [] })
+  }
+  // Each search is a billed Places call: cap per visitor and overall.
+  const ip = clientIp(request)
+  if (!(await rateLimit(`places:ip:${ip}`, 60, 3600)) || !(await rateLimit('places:all', 2000, 86400))) {
+    return tooMany('Too many searches — type your business details instead')
   }
 
   if (!GOOGLE_PLACES_API_KEY) {

@@ -15,6 +15,7 @@
  * ONMCP_FLOW_API_TOKEN to keep the env var name namespaced on the client.
  */
 
+import { safeEqual } from '@/lib/security/guards'
 export function isFlowAuthorized(req: Request): { ok: true } | { ok: false; reason: string } {
   const expected = process.env.FLOW_API_TOKEN || ''
 
@@ -28,12 +29,12 @@ export function isFlowAuthorized(req: Request): { ok: true } | { ok: false; reas
   }
 
   const auth = req.headers.get('authorization') || ''
-  if (auth === `Bearer ${expected}`) return { ok: true }
+  if (safeEqual(auth, `Bearer ${expected}`)) return { ok: true }
 
   // Also accept the same token via x-flow-token for environments that
   // strip Authorization headers (some CDNs/proxies do this).
   const xtoken = req.headers.get('x-flow-token') || ''
-  if (xtoken === expected) return { ok: true }
+  if (safeEqual(xtoken, expected)) return { ok: true }
 
   return { ok: false, reason: 'Invalid or missing bearer token' }
 }

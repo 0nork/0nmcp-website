@@ -9,6 +9,15 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { escapeHtml } from '@/lib/security/html'
+
+// Generated customer pages are served from this origin. The sandbox makes the
+// browser treat them as a separate, opaque origin: scripts and forms still run
+// for the preview, but cannot read this site's cookies or storage.
+const SANDBOX = {
+  'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox',
+  'X-Content-Type-Options': 'nosniff',
+} as const
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
@@ -52,9 +61,9 @@ export async function GET(
     return new NextResponse(
       `<html><body style="font-family:sans-serif;padding:3rem;text-align:center">
         <h1>Site Not Generated Yet</h1>
-        <p>Click "Build Site" in the admin dashboard to generate pages for ${project.business_name}.</p>
+        <p>Click "Build Site" in the admin dashboard to generate pages for ${escapeHtml(project.business_name)}.</p>
       </body></html>`,
-      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', ...SANDBOX } }
     )
   }
 
@@ -64,9 +73,9 @@ export async function GET(
     return new NextResponse(
       `<html><body style="font-family:sans-serif;padding:3rem;text-align:center">
         <h1>Page Not Found</h1>
-        <p>Available pages: ${available}</p>
+        <p>Available pages: ${escapeHtml(available)}</p>
       </body></html>`,
-      { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', ...SANDBOX } }
     )
   }
 
@@ -75,6 +84,7 @@ export async function GET(
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-cache',
+      ...SANDBOX,
     },
   })
 }

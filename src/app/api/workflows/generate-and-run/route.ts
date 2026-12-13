@@ -6,10 +6,14 @@ import { createClient } from '@supabase/supabase-js'
 import { generateWorkflow } from '@/lib/workflows/generator'
 import { buildCRMWorkflow } from '@/lib/workflows/crmBuilder'
 import { executeWorkflow } from '@/lib/workflows/executor'
+import { requireAdmin } from '@/lib/security/guards'
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const { intent, sub_location_id, context } = await req.json()
   if (!intent || !sub_location_id) {
     return NextResponse.json({ error: 'intent and sub_location_id required' }, { status: 400 })

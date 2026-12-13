@@ -2,6 +2,7 @@ import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import WhatIsClient from './WhatIsClient'
 import { STATS_DISPLAY } from '@/data/stats'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: 'What Is 0nMCP? The AI Tool That Does Your Business Work For You',
@@ -166,7 +167,7 @@ export default function WhatIsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }}
       />
       <WhatIsClient />
     </>

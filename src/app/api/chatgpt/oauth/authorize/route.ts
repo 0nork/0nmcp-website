@@ -37,6 +37,15 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'invalid_client' }, { status: 401 })
   }
 
+  // The code goes wherever redirect_uri says, so it must be one this client registered.
+  const registered: string[] = Array.isArray(client.redirect_uris) ? client.redirect_uris.map(String) : []
+  if (!registered.includes(redirectUri)) {
+    return NextResponse.json(
+      { error: 'invalid_request', error_description: 'redirect_uri is not registered for this client' },
+      { status: 400 }
+    )
+  }
+
   const authCode = crypto.randomBytes(32).toString('hex')
   const authReqId = crypto.randomUUID()
 

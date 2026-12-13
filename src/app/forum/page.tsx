@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import ForumClient from './ForumClient'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
@@ -33,7 +34,7 @@ async function getInitialData() {
       .from('community_threads')
       .select(`
         *,
-        profiles(full_name, email, karma, reputation_level, avatar_url),
+        profiles(full_name, karma, reputation_level, avatar_url),
         community_groups(name, slug, icon, color)
       `, { count: 'exact' })
       .order('is_pinned', { ascending: false })
@@ -83,7 +84,7 @@ async function ForumContent() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionJsonLd) }} />
       {/* 0nboard logo header */}
       <div style={{ display: 'flex', justifyContent: 'center', padding: '1.5rem 1rem 0' }}>
         <img

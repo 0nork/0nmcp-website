@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { executeAgent, listAgents } from '@/lib/agent-studio'
-import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
+import { isOwnerOrAdmin, CRM_PLAN_REQUIRED_MESSAGE } from '@/lib/crm-eligibility'
 import {
   getOwnCrmAccount,
   getActiveSession,
@@ -50,8 +50,14 @@ export async function POST(request: NextRequest) {
   // at the shared platform location does not count as their own.
   const account = await getOwnCrmAccount(user.id)
   const sharedLocationId = (process.env.CRM_AGENT_STUDIO_LOCATION_ID || '').trim()
-  const defaultAgentId = (account?.default_agent_id || process.env.CRM_AGENT_STUDIO_AGENT_ID || '').trim()
-  const locationId = account?.location_id || sharedLocationId
+  // The platform's own agent + location are a fallback for the owner/an admin
+  // only; a customer without their own sub-account gets the plan message.
+  const privilegedCaller = await isOwnerOrAdmin(user.id)
+  const defaultAgentId = (account?.default_agent_id || (privilegedCaller ? process.env.CRM_AGENT_STUDIO_AGENT_ID : '') || '').trim()
+  const locationId = account?.location_id || (privilegedCaller ? sharedLocationId : '')
+  if (!defaultAgentId || !locationId) {
+    return NextResponse.json({ error: CRM_PLAN_REQUIRED_MESSAGE, planRequired: true, message: CRM_PLAN_REQUIRED_MESSAGE }, { status: 403 })
+  }
 
   // Which agent runs. The default assistant always may. Any other agent id
   // from the request must be one listed in the user's OWN sub-account (the

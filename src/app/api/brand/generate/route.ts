@@ -5,6 +5,7 @@ import { stageBrandVoice } from '@/lib/brand/stages/voice'
 import { stageAssemble } from '@/lib/brand/stages/assemble'
 import { stageSyncAndSave } from '@/lib/brand/stages/sync'
 import type { BrandInput } from '@/types/brand'
+import { requireLocation, rateLimit, tooMany } from '@/lib/security/guards'
 
 export async function POST(req: Request) {
   let input: BrandInput
@@ -18,6 +19,9 @@ export async function POST(req: Request) {
   if (!input.sub_location_id) {
     return NextResponse.json({ error: 'sub_location_id required' }, { status: 400 })
   }
+  const { user: brandUser, denied: notYours } = await requireLocation(input.sub_location_id)
+  if (notYours) return notYours
+  if (!(await rateLimit(`ai:brand-generate:${brandUser.id}`, 20, 3600))) return tooMany()
 
   if (!['url', 'logo', 'colors', 'random'].includes(input.mode)) {
     return NextResponse.json({ error: 'mode must be url | logo | colors | random' }, { status: 400 })

@@ -1,19 +1,21 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { CERT_TEMPLATES } from '@/lib/linkedin-certification'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 interface Props {
   params: Promise<{ certId: string }>
 }
 
 async function getCertification(certId: string) {
-  const supabase = await createSupabaseServer()
+  // Public page: read with the server key, but never select the holder's email.
+  const supabase = createSupabaseAdmin()
   if (!supabase) return null
 
   const { data } = await supabase
     .from('certifications')
-    .select('*')
+    .select('cert_id, cert_name, user_name, course_slug, issued_at, linkedin_url, verified')
     .eq('cert_id', certId)
     .single()
 
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${cert.cert_name} — Verified Certification | 0nMCP`,
-    description: `Verify that ${cert.user_name ?? cert.user_email} earned the ${cert.cert_name} certification from 0nMCP by RocketOpp.`,
+    description: `Verify that ${cert.user_name ?? 'a 0nMCP learner'} earned the ${cert.cert_name} certification from 0nMCP by RocketOpp.`,
     openGraph: {
       title: `${cert.cert_name} — Verified`,
       description: `Issued to ${cert.user_name ?? 'a certified professional'} on ${new Date(cert.issued_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
@@ -80,7 +82,7 @@ export default async function VerifyCertPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <div

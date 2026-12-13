@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 /* ──────────────────────────────────────────────────
    CRM API Categories — 245 tools across 12 modules
@@ -347,7 +348,7 @@ export default function CrmApiPage() {
   return (
     <>
       {/* ── JSON-LD: SoftwareApplication ── */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
         name: '0nMCP CRM API Integration',
@@ -375,7 +376,7 @@ export default function CrmApiPage() {
       }) }} />
 
       {/* ── JSON-LD: FAQPage ── */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         mainEntity: faqItems.map((item) => ({
@@ -389,7 +390,7 @@ export default function CrmApiPage() {
       }) }} />
 
       {/* ── JSON-LD: BreadcrumbList ── */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [

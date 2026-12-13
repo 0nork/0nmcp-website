@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { runDepositPaidAutomation } from '@/lib/web0n'
+import { safeEqual } from '@/lib/security/guards'
 
 const WEBHOOK_SECRET = process.env.WEB0N_WEBHOOK_SECRET || ''
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
@@ -17,7 +18,7 @@ function getServiceClient() {
 export async function POST(request: NextRequest) {
   // Verify webhook signature
   const signature = request.headers.get('x-webhook-signature') || ''
-  if (WEBHOOK_SECRET && signature !== WEBHOOK_SECRET) {
+  if (!safeEqual(signature, WEBHOOK_SECRET)) { // fails closed when the secret is unset
     // Simple token-based verification
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
   }

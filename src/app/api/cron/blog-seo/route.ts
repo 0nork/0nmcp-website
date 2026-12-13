@@ -6,9 +6,10 @@ import { fetchSearchData } from '@/lib/cro9/search-console'
 import { saveDraft, savePublished } from '@/lib/cro9/publisher'
 import { evaluateOutcomes, summarizeOutcomes } from '@/lib/cro9/outcome-evaluator'
 import { adjustWeights, normalizeWeights } from '@/lib/cro9/weight-adjuster'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import type { WeightConfig, ActionRecord, PageData } from '@/lib/cro9/types'
 import { DEFAULT_WEIGHTS } from '@/lib/cro9/types'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 /**
  * GET /api/cron/blog-seo
@@ -25,12 +26,14 @@ import { DEFAULT_WEIGHTS } from '@/lib/cro9/types'
  * 6. Auto-generate blog posts as drafts
  * 7. Save all results to Supabase
  */
-export async function GET() {
+export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronDenied()
+
   const startTime = Date.now()
   const results: string[] = []
 
   try {
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) {
       return NextResponse.json(
         { error: 'Supabase not configured' },

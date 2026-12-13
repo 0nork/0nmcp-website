@@ -15,12 +15,20 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getInstallation, logExecution, fireTrigger } from '@/lib/marketplace'
+import { verifyCrmRequest, describeRefusal } from '@/lib/crm/webhook-signature'
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now()
 
   try {
-    const body = await req.json()
+    // Only the CRM may call this: Ed25519 signature over the raw body (published key).
+    const raw = await req.text()
+    const sig = verifyCrmRequest(req.headers, raw)
+    if (!sig.ok) {
+      console.warn('[marketplace] refused unsigned request:', sig.reason, describeRefusal(req.headers, raw.length))
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
+    }
+    const body = JSON.parse(raw)
     const { data = {}, extras = {}, meta = {} } = body
     const { locationId, contactId, workflowId } = extras
     const actionKey = meta.key || 'execute_tool'

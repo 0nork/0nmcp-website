@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { PlatformId, PLATFORMS } from '@/lib/qa/types'
+import { requireAdmin } from '@/lib/security/guards'
 
 // GET: Fetch distribution history
 export async function GET(request: NextRequest) {
-  const supabase = await createSupabaseServer()
+  const denied = await requireAdmin()
+  if (denied) return denied
+
+  const supabase = createSupabaseAdmin()
   if (!supabase) {
     return NextResponse.json({ error: 'Database not configured' }, { status: 500 })
   }
@@ -53,7 +57,10 @@ export async function GET(request: NextRequest) {
 
 // POST: Distribute content to platforms
 export async function POST(request: NextRequest) {
-  const supabase = await createSupabaseServer()
+  const denied = await requireAdmin()
+  if (denied) return denied
+
+  const supabase = createSupabaseAdmin()
   if (!supabase) {
     return NextResponse.json({ error: 'Database not configured' }, { status: 500 })
   }

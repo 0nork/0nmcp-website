@@ -22,8 +22,16 @@ export async function POST(request: NextRequest) {
           user_id: user?.id || '',
         },
       }
-      if (customer_id) {
-        setupParams.customer = customer_id
+      // Never a customer id from the request: only the caller's own, as stored.
+      void customer_id
+      let ownCustomer: string | null = null
+      if (user) {
+        const { createSupabaseAdmin } = await import('@/lib/supabase/admin')
+        const { data: prof } = await createSupabaseAdmin()?.from('profiles').select('stripe_customer_id').eq('id', user.id).maybeSingle() ?? { data: null }
+        ownCustomer = (prof?.stripe_customer_id as string | undefined) || null
+      }
+      if (ownCustomer) {
+        setupParams.customer = ownCustomer
       } else if (user?.email) {
         setupParams.customer_email = user.email
       }

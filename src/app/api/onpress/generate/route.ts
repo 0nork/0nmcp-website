@@ -88,10 +88,11 @@ export async function POST(request: NextRequest) {
       ? generatePlugin(designSystem, config)
       : generateTheme(designSystem, config)
 
-    // Package and upload
+    // Package and upload (slug becomes a storage path segment: keep it a slug)
+    const safeSlug = String(config.slug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'onpress-output'
     const result = await packageAndUpload(
       files,
-      config.slug,
+      safeSlug,
       user.id,
       projectId || crypto.randomUUID()
     )

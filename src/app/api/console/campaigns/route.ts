@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { createClient } from '@supabase/supabase-js'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 
 function getAdmin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
@@ -54,7 +55,9 @@ export async function POST(request: NextRequest) {
     .eq('user_id', user.id)
     .maybeSingle()
 
-  const locationId = body.location_id || account?.location_id
+  // Campaigns are written for the caller's own location; a body location_id is
+  // honoured only for the owner/an admin.
+  const locationId = (body.location_id && (await isOwnerOrAdmin(user.id))) ? body.location_id : account?.location_id
   if (!locationId) return NextResponse.json({ error: 'No CRM location found' }, { status: 400 })
 
   const slug = body.slug || body.name?.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) || `campaign-${Date.now()}`

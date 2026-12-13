@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { requireAdmin } from '@/lib/security/guards'
 
 const API_BASE = 'https://services.leadconnectorhq.com'
 const API_VERSION = '2021-07-28'
@@ -9,6 +10,9 @@ const API_VERSION = '2021-07-28'
  * Uses CRM_API_KEY + CRM_COMMUNITY_LOCATION_ID env vars
  */
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const apiKey = process.env.CRM_API_KEY
   const locationId = process.env.CRM_COMMUNITY_LOCATION_ID || 'nphConTwfHcVE1oA0uep'
 

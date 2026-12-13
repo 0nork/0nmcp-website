@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin, requireAdminUser } from '@/lib/security/guards'
 
 function db() {
   return createClient(
@@ -9,6 +10,9 @@ function db() {
 }
 
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const { id } = await params
   const { data, error } = await db()
     .from('intel_findings')
@@ -21,6 +25,9 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { user: reviewer, denied } = await requireAdminUser()
+  if (denied) return denied
+
   const { id } = await params
   const body = await request.json()
 
@@ -30,7 +37,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       reviewed: true,
       review_status: body.review_status,
       review_notes: body.review_notes,
-      reviewed_by: body.reviewed_by || 'mike',
+      reviewed_by: reviewer.email || reviewer.id,
       reviewed_at: new Date().toISOString(),
     })
     .eq('id', id)

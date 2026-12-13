@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { STATS_DISPLAY } from '@/data/stats'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const INQUIRY_TYPES = [
   { value: 'partnership', label: 'Partnership Opportunity', desc: 'Strategic alliances, integrations, and co-development' },
@@ -267,7 +268,7 @@ export default function ConnectPage() {
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: safeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'ContactPage',
             name: 'Connect with 0nORK',

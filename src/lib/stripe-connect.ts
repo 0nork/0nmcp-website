@@ -100,8 +100,8 @@ export async function createConnectedAccount(
       stripe_account_id: account.id,
       business_name: businessName || null,
       country,
-      is_approved: true,
-      approved_at: new Date().toISOString(),
+      // Approval is an admin decision (api/admin/vendors). Not set here: a new
+      // row takes the column default (false), an approved vendor stays approved.
     }, { onConflict: 'user_id' })
     .select('id')
     .single()
@@ -368,8 +368,20 @@ export async function savePaymentMethod(
   stripeCustomerId: string,
   stripePaymentMethodId: string
 ): Promise<void> {
+  // The customer must be this user's own (as createSetupIntent recorded it) and
+  // the card must belong to that customer; both ids arrive from the browser.
+  const { data: owner } = await getAdmin()
+    .from('profiles').select('stripe_customer_id').eq('id', userId).maybeSingle()
+  if (!owner?.stripe_customer_id || owner.stripe_customer_id !== stripeCustomerId) {
+    throw new Error('That payment profile is not on this account')
+  }
+
   // Retrieve payment method details from Stripe
   const pm = await stripe.paymentMethods.retrieve(stripePaymentMethodId)
+  const pmCustomer = typeof pm.customer === 'string' ? pm.customer : pm.customer?.id
+  if (pmCustomer !== stripeCustomerId) {
+    throw new Error('That card is not attached to this account')
+  }
 
   // Set as default on Stripe customer
   await stripe.customers.update(stripeCustomerId, {

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@supabase/supabase-js'
 import ThreadClient from './ThreadClient'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
@@ -87,7 +88,7 @@ async function getThread(slug: string) {
     .from('community_threads')
     .select(`
       *,
-      profiles(full_name, email, karma, reputation_level, avatar_url),
+      profiles(full_name, karma, reputation_level, avatar_url),
       community_groups(name, slug, icon, color)
     `)
     .eq('slug', slug)
@@ -100,7 +101,7 @@ async function getThread(slug: string) {
 
   const { data: posts } = await admin
     .from('community_posts')
-    .select('*, profiles(full_name, email, karma, reputation_level, avatar_url)')
+    .select('*, profiles(full_name, karma, reputation_level, avatar_url)')
     .eq('thread_id', thread.id)
     .order('created_at', { ascending: true })
 
@@ -279,8 +280,8 @@ export default async function ThreadPage({ params }: { params: Promise<{ slug: s
       `}</style>
 
       {/* JSON-LD */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(mainJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(mainJsonLd) }} />
 
       <div className="thread-layout">
         {/* -- Left Sidebar: Quick Nav -- */}

@@ -10,8 +10,12 @@ import { NextResponse } from 'next/server'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { callAI } from '@/lib/ai-provider'
 import { pickSubreddit, TARGET_SUBREDDITS } from '@/lib/platforms/reddit'
+import { requireAdmin } from '@/lib/security/guards'
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await req.json()
     const {
@@ -136,6 +140,9 @@ Return ONLY valid JSON with this exact format:
 
 // GET — return available subreddits and tones
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   return NextResponse.json({
     subreddits: TARGET_SUBREDDITS,
     tones: ['casual', 'technical', 'helpful', 'enthusiastic', 'dry_humor'],

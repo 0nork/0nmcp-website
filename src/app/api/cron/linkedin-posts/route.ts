@@ -4,6 +4,7 @@ import { generatePost } from '@/lib/linkedin/pipeline/post-generator'
 import { processExpiredWindows } from '@/lib/linkedin/lvos/observer'
 import { runPlateauCycle } from '@/lib/linkedin/lvos/plateau-detector'
 import type { Archetype } from '@/lib/linkedin/types'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -15,7 +16,9 @@ function getAdmin() {
   )
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronDenied()
+
   const results = {
     postsGenerated: 0,
     postsPublished: 0,

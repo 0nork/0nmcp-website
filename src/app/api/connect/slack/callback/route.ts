@@ -3,12 +3,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { storeUserCredential } from '@/lib/vault-bridge'
 import { SLACK_REDIRECT_URI } from '@/lib/slack-oauth'
+import { getVerifiedUser } from '@/lib/security/guards'
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.0nmcp.com'
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code'); const state = searchParams.get('state'); const err = searchParams.get('error')
   if (err) return NextResponse.redirect(`${SITE}/vault?slack=denied`)
   if (!code || !state) return NextResponse.redirect(`${SITE}/vault?slack=error`)
+  // state names the account the token is saved to: it must be the signed-in one.
+  const sessionUser = await getVerifiedUser()
+  if (!sessionUser || sessionUser.id !== state) return NextResponse.redirect(`${SITE}/vault?slack=error`)
   try {
     const body = new URLSearchParams({
       client_id: process.env.SLACK_CLIENT_ID!,

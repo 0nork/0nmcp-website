@@ -3,9 +3,10 @@ import { scorePages } from '@/lib/cro9/scorer'
 import { bucketPages } from '@/lib/cro9/bucketer'
 import { generateBriefs } from '@/lib/cro9/brief-generator'
 import { fetchSearchData } from '@/lib/cro9/search-console'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import type { PageData, WeightConfig } from '@/lib/cro9/types'
 import { DEFAULT_WEIGHTS } from '@/lib/cro9/types'
+import { requireAdmin } from '@/lib/security/guards'
 
 /**
  * POST /api/blog/seo
@@ -24,6 +25,9 @@ import { DEFAULT_WEIGHTS } from '@/lib/cro9/types'
  * - uploadedData?: PageData[] (skip Search Console and use provided data)
  */
 export async function POST(request: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const {
@@ -45,7 +49,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
 
     // Step 1: Get page data
     let pageData: PageData[]

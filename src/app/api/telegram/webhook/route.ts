@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sendMessage, sendChatAction, type TelegramUpdate, type TelegramMessage } from '@/lib/telegram'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
+import { safeEqual } from '@/lib/security/guards'
 
 // ── Constants ──
 
@@ -288,10 +289,11 @@ After connecting, I'll have context from your Vault — your connected services,
 
 export async function POST(req: NextRequest) {
   // Verify the request is from Telegram
+  // Fails closed: with no secret configured, nobody can prove they are Telegram.
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET
-  if (secret) {
+  {
     const headerSecret = req.headers.get('x-telegram-bot-api-secret-token')
-    if (headerSecret !== secret) {
+    if (!safeEqual(headerSecret, secret)) {
       console.warn('[telegram] Invalid secret token in webhook')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }

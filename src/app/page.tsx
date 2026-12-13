@@ -2,6 +2,7 @@ import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import { STATS_DISPLAY } from '@/data/stats'
 import AgencyHomepage from '@/components/AgencyHomepage'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: 'White-Label AI for Agencies — US-Based Agency CRM & Copilot | 0nMCP',
@@ -153,7 +154,7 @@ export default function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(JSON_LD) }}
       />
       <AgencyHomepage />
       {/* Visible counterpart to the FAQPage schema above. An engine will not

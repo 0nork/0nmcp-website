@@ -1,6 +1,7 @@
 import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: '0nCore — AI That Writes in YOUR Voice | 0nMCP Patent #64/006,282',
@@ -49,9 +50,9 @@ export default function CorePage() {
   return (
     <div className="pt-28 pb-24 px-4 md:px-8">
       <div className="max-w-4xl mx-auto">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
 
         <nav className="text-xs mb-4 flex items-center gap-1.5 text-[var(--text-muted)]" aria-label="Breadcrumb">
           <Link href="/" className="hover:underline">Home</Link>

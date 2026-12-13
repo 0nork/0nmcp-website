@@ -9,6 +9,7 @@ import {
   injectBacklinks,
   type Persona,
 } from '@/lib/personas'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 function getAdmin() {
   return createClient(
@@ -23,6 +24,8 @@ function getAdmin() {
  * Zero API calls — all content generated offline in Claude Code.
  */
 export async function GET(request: NextRequest) {
+  if (!cronAuthorized(request)) return cronDenied()
+
   const authHeader = request.headers.get('authorization')
   const cronSecret = process.env.CRON_SECRET
   if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {

@@ -97,7 +97,10 @@ export async function getUserCrmConfig(
   // sub-account created for them, never in one of the platform's own locations.
   const shared = sharedLocationIds()
   if (privileged) return { locationId: activeLocation, pitToken: envPit }
-  if (activeLocation && activeLocation === ownLocation && !shared.has(activeLocation)) {
+  // "The sub-account created for them" = a row written by provisioning
+  // (metadata.provisioned_via). A row a user wrote themselves never unlocks
+  // the platform key, whatever location id it names.
+  if (meta.provisioned_via && activeLocation && activeLocation === ownLocation && !shared.has(activeLocation)) {
     return { locationId: activeLocation, pitToken: envPit }
   }
   return planRequired

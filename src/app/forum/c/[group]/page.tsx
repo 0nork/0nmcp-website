@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@supabase/supabase-js'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
@@ -50,7 +51,7 @@ async function getGroupData(groupSlug: string) {
     .from('community_threads')
     .select(`
       id, title, slug, score, reply_count, view_count, is_pinned, is_locked, created_at, user_id,
-      profiles(full_name, email, karma, reputation_level)
+      profiles(full_name, karma, reputation_level)
     `, { count: 'exact' })
     .eq('group_id', group.id)
     .order('is_pinned', { ascending: false })
@@ -112,8 +113,8 @@ export default async function ForumGroupPage({ params }: { params: Promise<{ gro
   return (
     <div className="py-6 px-4 md:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
 
         {/* Breadcrumb — mobile truncated, no emoji, no wrap */}
         <nav

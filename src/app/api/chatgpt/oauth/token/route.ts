@@ -44,14 +44,29 @@ async function handleCodeExchange(body: FormData): Promise<NextResponse> {
     return NextResponse.json({ error: 'invalid_grant' }, { status: 400 })
   }
 
+  // A code is good for 10 minutes, and only for the redirect_uri it was issued to.
+  const issuedAt = Date.parse(String(authReq.created_at || ''))
+  if (!Number.isFinite(issuedAt) || Date.now() - issuedAt > 10 * 60 * 1000) {
+    return NextResponse.json({ error: 'invalid_grant', error_description: 'code expired' }, { status: 400 })
+  }
+  const sentRedirect = body.get('redirect_uri')?.toString()
+  if (sentRedirect && authReq.redirect_uri && sentRedirect !== authReq.redirect_uri) {
+    return NextResponse.json({ error: 'invalid_grant', error_description: 'redirect_uri mismatch' }, { status: 400 })
+  }
+
   // Verify PKCE
   const challenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url')
   if (challenge !== authReq.code_challenge) {
     return NextResponse.json({ error: 'invalid_grant', error_description: 'PKCE mismatch' }, { status: 400 })
   }
 
-  // Mark code used
-  await db().from('chatgpt_auth_requests').update({ status: 'used' }).eq('id', authReq.id)
+  // Mark code used — atomically: only the request that flips authorized -> used
+  // may mint tokens, so a code cannot be exchanged twice in a race.
+  const { data: claimed } = await db().from('chatgpt_auth_requests')
+    .update({ status: 'used' }).eq('id', authReq.id).eq('status', 'authorized').select('id')
+  if (!claimed || claimed.length === 0) {
+    return NextResponse.json({ error: 'invalid_grant' }, { status: 400 })
+  }
 
   return issueTokens(authReq.user_id, authReq.scope, clientId)
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,6 +33,9 @@ async function getGoogleAccessToken(): Promise<string | null> {
  * GET /api/admin/indexing — Get indexing status and available actions
  */
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const sitemapUrl = `${SITE_URL}/sitemap.xml`
 
   return NextResponse.json({
@@ -57,6 +61,9 @@ export async function GET() {
  * - submit_all: Ping sitemap + IndexNow for top pages
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const body = await request.json()
   const { action, urls } = body
 

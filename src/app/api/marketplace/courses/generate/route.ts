@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireUser, isAdminUser, ownsLocation, rateLimit, tooMany } from '@/lib/security/guards'
 
 /**
  * POST /api/marketplace/courses/generate
@@ -101,9 +102,13 @@ interface CourseStructure {
 }
 
 export async function POST(request: NextRequest) {
+  const { user: caller, denied } = await requireUser()
+  if (denied) return denied
+  const callerIsAdmin = await isAdminUser(caller)
   try {
     const body = await request.json()
-    const { locationId, userId, ...input } = body as { locationId: string; userId?: string } & CourseInput
+    const { locationId, userId: _ignoredUserId, ...input } = body as { locationId: string; userId?: string } & CourseInput
+    void _ignoredUserId
 
     // ── Validate required fields ──
     if (!input.course_title?.trim()) {
@@ -112,9 +117,17 @@ export async function POST(request: NextRequest) {
 
     const supabase = db()
 
-    // ── Purchase gate (skip for admin/owner/dashboard locations) ──
-    const OWNER_LOCATIONS = ['nphConTwfHcVE1oA0uep', 'F76MNKOMQCMruMrumtdf', 'K5ojkHmrp4hcTZrtFBAC', '6MSqx0trfxgLxeHBJE1k', 'dashboard', '']
-    if (locationId && !OWNER_LOCATIONS.includes(locationId)) {
+    // ── Purchase gate ──
+    // Admins may generate anywhere. Everyone else needs a location that is on
+    // their account AND has an active purchase. A blank or "dashboard" location
+    // used to skip the check, which made the paid generator free to anyone.
+    if (!callerIsAdmin) {
+      if (!locationId || locationId === 'dashboard' || !(await ownsLocation(caller, locationId))) {
+        return NextResponse.json(
+          { error: 'Open the AI Course Generator from a CRM location that has it activated.' },
+          { status: 403 }
+        )
+      }
       const { data: purchase } = await supabase
         .from('add0n_purchases')
         .select('id')
@@ -130,6 +143,7 @@ export async function POST(request: NextRequest) {
         )
       }
     }
+    if (!(await rateLimit(`ai:course-generate:${caller.id}`, 10, 3600))) return tooMany()
 
     // ── Defaults ──
     const courseInput: CourseInput = {
@@ -153,7 +167,7 @@ export async function POST(request: NextRequest) {
       .from('course_drafts')
       .insert({
         location_id: locationId || 'dashboard',
-        user_id: userId || null,
+        user_id: caller.id,
         ...courseInput,
         generation_status: 'generating',
       })

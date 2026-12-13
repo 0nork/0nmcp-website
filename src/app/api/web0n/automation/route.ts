@@ -13,6 +13,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { executeWorkflow, getWorkflow, listWorkflows } from '@/lib/crm-workflow-engine'
+import { safeEqual } from '@/lib/security/guards'
 
 const ACCESS_TOKEN = process.env.CRM_API_KEY || ''
 
@@ -23,9 +24,9 @@ export async function POST(request: NextRequest) {
   const webhookSecret = process.env.WEB0N_WEBHOOK_SECRET || ''
 
   const isAuthorized =
-    (webhookSecret && signature === webhookSecret) ||
-    (authHeader === `Bearer ${webhookSecret}`) ||
-    (authHeader === `Bearer ${ACCESS_TOKEN}`)
+    safeEqual(signature, webhookSecret) ||
+    (!!webhookSecret && safeEqual(authHeader, `Bearer ${webhookSecret}`)) ||
+    (!!ACCESS_TOKEN && safeEqual(authHeader, `Bearer ${ACCESS_TOKEN}`))
 
   if (!isAuthorized) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

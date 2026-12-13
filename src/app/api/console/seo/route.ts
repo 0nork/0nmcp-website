@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { fetchSearchData } from '@/lib/cro9/search-console'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,6 +16,9 @@ const INDEXNOW_KEY = '0nmcp-indexnow-2026-03'
  *   action=status (just return indexing config, no GSC call)
  */
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const supabase = await createSupabaseServer()
   if (!supabase) {
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
@@ -125,6 +129,9 @@ export async function GET(request: NextRequest) {
  *   urls?: string[] (for indexnow action)
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const supabase = await createSupabaseServer()
   if (!supabase) {
     return NextResponse.json({ error: 'Server error' }, { status: 500 })

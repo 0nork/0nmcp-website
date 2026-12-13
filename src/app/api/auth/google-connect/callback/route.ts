@@ -3,6 +3,7 @@ import { storeUserCredential } from '@/lib/vault-bridge'
 import { createClient } from '@supabase/supabase-js'
 import { exchangeGoogleCode, storeGoogleTokens } from '@/lib/google-auth'
 import { getGrantedServices } from '@/lib/google-scopes'
+import { getVerifiedUser } from '@/lib/security/guards'
 
 function getAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -32,6 +33,11 @@ export async function GET(request: NextRequest) {
   }
 
   if (!code || !state) {
+    return NextResponse.redirect(`${baseUrl}/console/vault?google=error`)
+  }
+  // state names the account the tokens are saved to: it must be the signed-in one.
+  const sessionUser = await getVerifiedUser()
+  if (!sessionUser || sessionUser.id !== state) {
     return NextResponse.redirect(`${baseUrl}/console/vault?google=error`)
   }
 

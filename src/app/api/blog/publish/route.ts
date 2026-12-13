@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { publishPostById } from '@/lib/cro9/publisher'
+import { requireAdmin } from '@/lib/security/guards'
 
 /**
  * POST /api/blog/publish
@@ -11,6 +12,9 @@ import { publishPostById } from '@/lib/cro9/publisher'
  * - postId: string (UUID of the blog post)
  */
 export async function POST(request: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const { postId } = body as { postId: string }

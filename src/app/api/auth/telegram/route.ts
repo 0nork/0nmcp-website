@@ -18,7 +18,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { createHmac } from 'crypto'
+import { createHmac, createHash } from 'crypto'
+import { safeEqual } from '@/lib/security/guards'
 
 function getAdmin() {
   return createClient(
@@ -76,17 +77,16 @@ function verifyTelegramAuth(data: TelegramLoginData, botToken: string): boolean 
     .map(key => `${key}=${checkData[key]}`)
     .join('\n')
 
-  // Secret key = SHA256(bot_token)
-  const secretKey = createHmac('sha256', 'WebAppData')
-    .update(botToken)
-    .digest()
+  // Login Widget scheme: secret key = SHA256(bot_token). (HMAC keyed with
+  // "WebAppData" is the Mini App scheme, a different protocol.)
+  const secretKey = createHash('sha256').update(botToken).digest()
 
   // Verify: HMAC-SHA256(secret_key, check_string) === hash
   const hmac = createHmac('sha256', secretKey)
     .update(checkString)
     .digest('hex')
 
-  return hmac === hash
+  return safeEqual(hmac, String(hash || '').toLowerCase())
 }
 
 export async function POST(request: NextRequest) {
@@ -149,14 +149,8 @@ export async function POST(request: NextRequest) {
     // Otherwise create a new profile
     let profile: { id: string } | null = null
 
-    if (data.username) {
-      const { data: matchByHandle } = await admin
-        .from('profiles')
-        .select('id')
-        .eq('handle', data.username)
-        .single()
-      if (matchByHandle) profile = matchByHandle
-    }
+    // No auto-link by handle: a Telegram username matching a profile handle
+    // proves nothing about who owns that profile. Linking is done signed in.
 
     if (!profile) {
       // Create a new profile for this Telegram user
@@ -196,10 +190,12 @@ export async function POST(request: NextRequest) {
   }
 
   // Generate an access token based on requested permission level
-  const permLevel = data.permission_level || 'simple'
+  // A login widget proves identity, not intent: it never mints a full-access or
+  // never-expiring token. Those are created from the signed-in console.
+  const permLevel = data.permission_level === 'temporary' ? 'temporary' : 'simple'
   const scopes = PERMISSION_SCOPES[permLevel] || PERMISSION_SCOPES.simple
-  const expiresIn = data.expires_in || (permLevel === 'temporary' ? '24h' : 'forever')
-  const expiryMs = EXPIRY_MAP[expiresIn] ?? null
+  const expiresIn = data.expires_in && data.expires_in !== 'forever' ? data.expires_in : (permLevel === 'temporary' ? '24h' : '30d')
+  const expiryMs = EXPIRY_MAP[expiresIn] || EXPIRY_MAP['30d']
   const expiresAt = expiryMs ? new Date(Date.now() + expiryMs).toISOString() : null
 
   // Generate token

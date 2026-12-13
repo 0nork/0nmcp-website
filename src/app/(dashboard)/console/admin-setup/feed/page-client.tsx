@@ -94,8 +94,10 @@ export default function FeedPage() {
             </div>
             <div
               style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5, overflow: 'hidden', maxHeight: 60 }}
-              dangerouslySetInnerHTML={{ __html: item.description?.slice(0, 200) || '' }}
-            />
+            >
+              {/* Feed text is third-party: shown as text, tags stripped, never as markup. */}
+              {(item.description || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200)}
+            </div>
           </a>
         ))}
       </div>

@@ -5,14 +5,14 @@
  * enrollment + flow, dispatches the step, writes the result back. Marks the
  * enrollment as completed when its last step finishes.
  *
- * Auth: Vercel cron sends `x-vercel-cron: 1` header. Manual triggers must
- * send `Authorization: Bearer ${CRON_SECRET}`.
+ * Auth: `Authorization: Bearer ${CRON_SECRET}` only (Vercel cron sends it).
  */
 
 import { NextResponse } from 'next/server'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { dispatch } from '@/lib/0nflow/dispatcher'
 import type { FlowStepRow } from '@/lib/0nflow/types'
+import { cronAuthorized } from '@/lib/security/guards'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -155,11 +155,7 @@ export async function GET(req: Request) {
 }
 
 function isAuthorized(req: Request): boolean {
-  // Vercel cron header
-  if (req.headers.get('x-vercel-cron') === '1') return true
-  // Manual trigger via Bearer secret
-  const auth = req.headers.get('authorization') || ''
-  const secret = process.env.CRON_SECRET || ''
-  if (!secret) return false
-  return auth === `Bearer ${secret}`
+  // Vercel cron sends Authorization: Bearer $CRON_SECRET. A client can send
+  // `x-vercel-cron: 1` itself, so that header is not accepted.
+  return cronAuthorized(req)
 }

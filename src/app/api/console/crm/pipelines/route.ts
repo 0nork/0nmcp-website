@@ -196,7 +196,7 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${CRM_BASE}/opportunities/${opportunityId}`, {
+    const res = await fetch(`${CRM_BASE}/opportunities/${encodeURIComponent(String(opportunityId))}`, {
       method: 'PUT',
       headers: getCrmHeaders(config.pitToken),
       body: JSON.stringify(payload),

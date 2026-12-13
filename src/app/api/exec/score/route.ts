@@ -8,6 +8,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { computeScore, type ClientScoreInputs, type HackFlag } from '@/lib/0nexec/scoring-engine'
 import { dispatchAlerts } from '@/lib/0nexec/alert-dispatcher'
+import { requireAdmin } from '@/lib/security/guards'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,6 +16,9 @@ const supabase = createClient(
 )
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const body = await req.json().catch(() => ({}))
   const { clientId, userId } = body
 

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { SendHorizontal, Terminal, User, Play, Copy, Check, Loader2, ChevronRight } from 'lucide-react'
 import { OnTerminalCore } from '@/components/terminal/OnTerminalCore'
+import { escapeHtml, safeHref, unescapeHtml } from '@/lib/security/html'
 
 // ─── Types ─────────────────────────────────────────────────────
 
@@ -61,11 +62,12 @@ function extractCodeBlocks(text: string): { html: string; blocks: CodeBlock[] } 
 }
 
 function renderInlineMarkdown(text: string): string {
-  return text
+  // Escape first: model/user text must never become markup of its own.
+  return escapeHtml(text)
     .replace(/`([^`]+)`/g, '<code class="ct-inline-code">$1</code>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" class="ct-link">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m: string, text: string, href: string) => `<a href="${escapeHtml(safeHref(unescapeHtml(href).trim()))}" target="_blank" rel="noopener" class="ct-link">${text}</a>`)
     .replace(/\n/g, '<br/>')
 }
 

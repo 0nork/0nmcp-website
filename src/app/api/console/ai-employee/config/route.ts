@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { executeAgent } from '@/lib/crm-provisioning'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -84,8 +85,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
+  // Writes go through the server key, scoped to this user's row; the browser
+  // role no longer has UPDATE on user_crm_accounts (it held the CRM binding).
+  const admin = createSupabaseAdmin()
+  if (!admin) return NextResponse.json({ error: 'Server not configured' }, { status: 500 })
+
   // Fetch existing row so we can merge metadata
-  const { data: existing } = await supabase
+  const { data: existing } = await admin
     .from('user_crm_accounts')
     .select('metadata')
     .eq('user_id', user.id)
@@ -96,12 +102,6 @@ export async function POST(request: NextRequest) {
     ai_employee: config,
   }
 
-  // user_crm_accounts is not user-writable (location/plan/metadata steer CRM access);
-  // the server writes only the ai_employee key, on the caller's own row.
-  const admin = createSupabaseAdmin()
-  if (!admin) {
-    return NextResponse.json({ error: 'Auth not configured' }, { status: 500 })
-  }
   const { error } = await admin
     .from('user_crm_accounts')
     .update({ metadata: mergedMetadata })
@@ -111,8 +111,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Failed to save config' }, { status: 500 })
   }
 
-  // Fire CRM Agent Studio update (best-effort, don't block on failure)
-  try {
+  // Fire CRM Agent Studio update (best-effort, don't block on failure).
+  // executeAgent talks to the platform's own agent, so only the owner/an admin
+  // may retrain it; a customer's settings are saved above and stop there.
+  if (await isOwnerOrAdmin(user.id)) try {
     const channelList = Object.entries(config.channels || {})
       .filter(([, v]) => v)
       .map(([k]) => k)

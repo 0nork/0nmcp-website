@@ -1,6 +1,7 @@
 import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: '0nCode — AI Code Snippet Designer | Generate Beautiful UI from Chat | 0nMCP',
@@ -192,7 +193,7 @@ export default function OnCodeProductPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       {/* ── Hero ── */}
       <section className="bg-[#040A1A] px-6 pt-[120px] pb-[100px] text-center relative overflow-hidden">

@@ -6,6 +6,7 @@ import blogData from '@/data/blog-posts.json'
 import { STATS_DISPLAY } from '@/data/stats'
 import ReadingProgressBar from '@/components/ReadingProgressBar'
 import CodeCopyInit from '@/components/CodeCopyInit'
+import { escapeHtml, safeHref, jsonLd as safeJsonLd } from '@/lib/security/html'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -133,15 +134,18 @@ function renderMarkdown(md: string): string {
   // Strip the first H1 (title) — it's already rendered above the article
   let html = md.replace(/^# .+$/m, '')
 
-  // Fenced code blocks
+  // Fenced code blocks: lifted out first, so their contents are escaped once and
+  // no inline markdown runs inside them. Restored before paragraph wrapping.
+  const codeBlocks: string[] = []
   html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_match, lang, code) => {
-    const escaped = code
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-    const langAttr = lang ? ` data-lang="${lang}"` : ''
-    return `<pre${langAttr}><code>${escaped}</code></pre>`
+    const langAttr = lang && /^[\w-]+$/.test(lang) ? ` data-lang="${lang}"` : ''
+    codeBlocks.push(`<pre${langAttr}><code>${escapeHtml(code)}</code></pre>`)
+    return `\u0000CODE${codeBlocks.length - 1}\u0000`
   })
+
+  // Everything else is text: escape it BEFORE any markdown becomes markup, so a
+  // post body can never carry its own tags, attributes or scripts.
+  html = escapeHtml(html)
 
   // Horizontal rules
   html = html.replace(/^---$/gm, '<hr />')
@@ -194,7 +198,7 @@ function renderMarkdown(md: string): string {
   )
 
   // Blockquotes
-  html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+  html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>')
 
   // Unordered lists
   html = html.replace(/((?:^- .+\n?)+)/gm, (block) => {
@@ -223,7 +227,13 @@ function renderMarkdown(md: string): string {
   // Italic
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>')
   // Links
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, href) => {
+    const raw = String(href).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    return `<a href="${escapeHtml(safeHref(raw.trim()))}">${text}</a>`
+  })
+
+  // Put the code blocks back
+  html = html.replace(/\u0000CODE(\d+)\u0000/g, (_m, n) => codeBlocks[Number(n)] ?? '')
 
   // Paragraphs
   const blockTags = ['<h1', '<h2', '<h3', '<h4', '<ul', '<ol', '<li', '<pre', '<blockquote', '<table', '<div class="table-wrap"', '<hr', '<p']
@@ -405,16 +415,16 @@ export default async function BlogPostPage({
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(blogPostingJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
       {faqJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
         />
       )}
 

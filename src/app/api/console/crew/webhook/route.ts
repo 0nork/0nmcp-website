@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { cronAuthorized } from '@/lib/security/guards'
+import { verifyCrmRequest } from '@/lib/crm/webhook-signature'
 
 /**
  * POST /api/console/crew/webhook
@@ -14,7 +16,14 @@ function getAdmin() {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json()
+  // Runs every matching agent, so only the CRM (Ed25519 over the raw body) or
+  // our own scheduler (CRON_SECRET) may call it.
+  const raw = await req.text()
+  if (!cronAuthorized(req) && !verifyCrmRequest(req.headers, raw).ok) {
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
+  }
+  let body: Record<string, any>
+  try { body = JSON.parse(raw) } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }) }
   const eventType = body.type || body.event || body.eventType || ''
 
   // Map CRM events to trigger keys

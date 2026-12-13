@@ -14,6 +14,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { requireCrmPit } from '@/lib/crm-pits'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 const SPA_LOCATION = 'F76MNKOMQCMruMrumtdf'
@@ -87,6 +88,8 @@ function scoreContact(contact: Record<string, unknown>) {
 }
 
 export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronDenied()
+
   // Verify cron secret (Vercel adds this header)
   const authHeader = request.headers.get('authorization')
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}` && process.env.NODE_ENV === 'production') {
@@ -139,9 +142,10 @@ export async function GET(request: Request) {
             })
 
             // Fire webhook to our own runner for campaign triggers
-            await fetch(`${process.env.NEXT_PUBLIC_SITE_URL || 'https://0nmcp.com'}/api/webhooks/crm`, {
+            await fetch(new URL('/api/webhooks/crm', request.url).toString(), {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              // The runner refuses unsigned callers; our scheduler proves itself with CRON_SECRET.
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.CRON_SECRET}` },
               body: JSON.stringify({
                 type: 'contact.tag.update',
                 contactId: contact.id,

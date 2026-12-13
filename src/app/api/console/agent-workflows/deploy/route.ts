@@ -16,6 +16,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resolveAuth } from '@/lib/token-auth'
 import { hasLocationPit, locationPit } from '@/lib/crm-pits'
+import { requireAdmin } from '@/lib/security/guards'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 
@@ -24,6 +25,9 @@ function getAdmin() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const auth = await resolveAuth(request)
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

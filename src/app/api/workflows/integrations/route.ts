@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin } from '@/lib/security/guards'
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const subLocationId = req.nextUrl.searchParams.get('sub_location_id')
   if (!subLocationId) return NextResponse.json({ error: 'sub_location_id required' }, { status: 400 })
 
@@ -17,6 +21,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const { sub_location_id, integration_key } = await req.json()
   if (!sub_location_id || !integration_key) return NextResponse.json({ error: 'sub_location_id and integration_key required' }, { status: 400 })
 

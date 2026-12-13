@@ -8,6 +8,7 @@ import { ECOSYSTEM_APPS, getApp, getAppSlugs } from '@/lib/ecosystem';
 import type { EcosystemApp } from '@/lib/ecosystem/types';
 import { SITE_URL } from '@/lib/cro9';
 import { EcosystemCta, EcosystemLink } from './cta';
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 // Statically render every app page at build time.
 export const dynamicParams = false;
@@ -188,7 +189,7 @@ export default async function EcosystemAppPage({
           key={i}
           type="application/ld+json"
           // Schema is authored by us from typed data — not user input.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(block) }}
         />
       ))}
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { safeFetch } from '@/lib/security/safe-fetch'
 
 /**
  * GET /api/canvas/scan?url=example.com
@@ -180,7 +181,7 @@ async function fetchSitemap(baseUrl: string): Promise<{ tree: RouteNode; urlCoun
 
   for (const sitemapPath of sitemapPaths) {
     try {
-      const res = await fetch(`${hostname}${sitemapPath}`, {
+      const res = await safeFetch(`${hostname}${sitemapPath}`, {
         headers: { 'User-Agent': '0nCanvas/1.0 (Site Architecture Scanner)' },
         signal: AbortSignal.timeout(8000),
       })
@@ -199,7 +200,7 @@ async function fetchSitemap(baseUrl: string): Promise<{ tree: RouteNode; urlCoun
         const childSitemaps = urls.slice(0, 5)
         for (const child of childSitemaps) {
           try {
-            const childRes = await fetch(child.loc, {
+            const childRes = await safeFetch(child.loc, {
               headers: { 'User-Agent': '0nCanvas/1.0 (Site Architecture Scanner)' },
               signal: AbortSignal.timeout(5000),
             })
@@ -233,7 +234,7 @@ async function fetchSitemap(baseUrl: string): Promise<{ tree: RouteNode; urlCoun
 
   // Fallback: try to parse robots.txt for sitemap reference
   try {
-    const robotsRes = await fetch(`${hostname}/robots.txt`, {
+    const robotsRes = await safeFetch(`${hostname}/robots.txt`, {
       headers: { 'User-Agent': '0nCanvas/1.0' },
       signal: AbortSignal.timeout(5000),
     })
@@ -241,7 +242,7 @@ async function fetchSitemap(baseUrl: string): Promise<{ tree: RouteNode; urlCoun
       const robots = await robotsRes.text()
       const sitemapMatch = robots.match(/Sitemap:\s*(\S+)/i)
       if (sitemapMatch) {
-        const res = await fetch(sitemapMatch[1], {
+        const res = await safeFetch(sitemapMatch[1], {
           headers: { 'User-Agent': '0nCanvas/1.0' },
           signal: AbortSignal.timeout(5000),
         })

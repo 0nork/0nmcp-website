@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin } from '@/lib/security/guards'
 
 function db() {
   return createClient(
@@ -9,6 +10,9 @@ function db() {
 }
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const { searchParams } = new URL(request.url)
   const threatLevel = searchParams.get('threat_level')
   const scanType = searchParams.get('scan_type')

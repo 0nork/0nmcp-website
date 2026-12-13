@@ -10,6 +10,7 @@
 
 import * as cheerio from 'cheerio'
 import { scoreAEO, AEOFactors, AEO_DIMENSION_LABELS } from './aeo-scorer'
+import { safeFetch } from '@/lib/security/safe-fetch'
 
 export interface SxoFinding {
   pillar: 'SEO' | 'UX' | 'CRO' | 'GEO'
@@ -120,7 +121,7 @@ async function headOk(url: string, timeoutMs = 5000): Promise<boolean> {
   try {
     const controller = new AbortController()
     const t = setTimeout(() => controller.abort(), timeoutMs)
-    const res = await fetch(url, { method: 'HEAD', headers: BROWSER_HEADERS, signal: controller.signal, redirect: 'follow' })
+    const res = await safeFetch(url, { method: 'HEAD', headers: BROWSER_HEADERS, signal: controller.signal, redirect: 'follow' })
     clearTimeout(t)
     return res.ok
   } catch {
@@ -138,7 +139,7 @@ export async function runCombinedScan(rawUrl: string): Promise<CombinedScanResul
   const t = setTimeout(() => controller.abort(), 15_000)
   let html: string
   try {
-    const res = await fetch(url, { headers: BROWSER_HEADERS, signal: controller.signal, redirect: 'follow' })
+    const res = await safeFetch(url, { headers: BROWSER_HEADERS, signal: controller.signal, redirect: 'follow' })
     clearTimeout(t)
     if (!res.ok) throw new Error(`Fetch failed: ${res.status} ${res.statusText}`)
     html = await res.text()

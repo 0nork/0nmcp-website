@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 
 import { ECOSYSTEM_APPS } from '@/lib/ecosystem';
 import { SITE_URL } from '@/lib/cro9';
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 /**
  * /ecosystem — the hub page.
@@ -64,11 +65,11 @@ export default function EcosystemIndexPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(itemList) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumb) }}
       />
 
       <div className="mx-auto max-w-5xl px-5 pb-24 sm:px-8">

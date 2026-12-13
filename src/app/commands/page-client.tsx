@@ -6,6 +6,7 @@ import { COMMANDS, CATEGORIES, type CommandCategory } from './commands'
 import { CommandCard } from './CommandCard'
 import { CategoryFilter } from './CategoryFilter'
 import { SearchBar } from './SearchBar'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 export default function CommandsPage() {
   const [searchQuery, setSearchQuery] = useState('')
@@ -41,7 +42,7 @@ export default function CommandsPage() {
       fontFamily: "var(--font-display, 'Instrument Sans', system-ui, sans-serif)",
     }}>
       {/* Structured Data */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         name: '0nMCP Command Library',
@@ -49,7 +50,7 @@ export default function CommandsPage() {
         url: 'https://www.0nmcp.com/commands',
         numberOfItems: COMMANDS.length,
       }) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [

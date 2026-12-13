@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     .from('community_threads')
     .select(`
       id, title, slug, body, created_at, score, reply_count, view_count,
-      profiles(full_name, email),
+      profiles(full_name),
       community_groups(name, slug)
     `)
     .order('created_at', { ascending: false })
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     // Supabase joins can return object or array — normalize
     const profile = Array.isArray(t.profiles) ? t.profiles[0] : t.profiles
     const groupData = Array.isArray(t.community_groups) ? t.community_groups[0] : t.community_groups
-    const author = profile?.full_name || profile?.email?.split('@')[0] || 'Anonymous'
+    const author = profile?.full_name || 'Anonymous'
     const group = groupData?.name || 'General'
 
     feed.addItem({

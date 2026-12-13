@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { callAI } from '@/lib/ai-provider'
+import { requireUser, rateLimit, tooMany } from '@/lib/security/guards'
 
 // ─── POST: Generate hashtags for content ─────────────────────────
 
 export async function POST(request: NextRequest) {
+  // Signed-in only, and capped per person: every call spends the platform's AI keys.
+  const { user: aiCaller, denied: aiDenied } = await requireUser()
+  if (aiDenied) return aiDenied
+  if (!(await rateLimit(`ai:hashtags:${aiCaller.id}`, 60, 3600))) return tooMany()
+
   let contentText = ''
 
   try {

@@ -6,6 +6,7 @@ import WebFactory from '@/components/web0n/WebFactory'
 import ExitIntent from '@/components/web0n/ExitIntent'
 import { ScrollReveal, CountUp, RotatingText } from '@/components/web0n/Interactives'
 import GlassTiltCard from '@/components/web0n/GlassTiltCard'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: 'web0n — Professional Business Websites Built in 5-7 Days | $1,997 Flat Rate',
@@ -373,7 +374,7 @@ export default function Web0nLanding() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(SCHEMA) }}
       />
 
       {/* ===== GLOBAL HOVER / TRANSITION STYLES ===== */}

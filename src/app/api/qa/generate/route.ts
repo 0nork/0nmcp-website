@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { MultiPlatformGenerator } from '@/lib/qa/generator'
 import { PlatformId, PLATFORMS } from '@/lib/qa/types'
 import { STATS_DISPLAY } from '@/data/stats'
+import { requireAdmin } from '@/lib/security/guards'
 
 // Default brand context for 0nMCP
 const BRAND = {
@@ -14,7 +15,10 @@ const BRAND = {
 
 // GET: Fetch stats and recent activity
 export async function GET(request: NextRequest) {
-  const supabase = await createSupabaseServer()
+  const denied = await requireAdmin()
+  if (denied) return denied
+
+  const supabase = createSupabaseAdmin()
   if (!supabase) {
     return NextResponse.json({ error: 'Database not configured' }, { status: 500 })
   }
@@ -78,7 +82,10 @@ export async function GET(request: NextRequest) {
 
 // POST: Generate content
 export async function POST(request: NextRequest) {
-  const supabase = await createSupabaseServer()
+  const denied = await requireAdmin()
+  if (denied) return denied
+
+  const supabase = createSupabaseAdmin()
   if (!supabase) {
     return NextResponse.json({ error: 'Database not configured' }, { status: 500 })
   }

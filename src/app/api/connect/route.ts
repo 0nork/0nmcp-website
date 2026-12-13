@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { STATS_DISPLAY } from '@/data/stats'
+import { clientIp, rateLimit, tooMany } from '@/lib/security/guards'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 const CRM_VERSION = '2021-07-28'
@@ -104,6 +105,9 @@ You received this email because you submitted an inquiry on 0nmcp.com.
 }
 
 export async function POST(request: NextRequest) {
+  // Public contact form into the CRM: cap per visitor so it cannot be used to
+  // overwrite contacts in bulk.
+  if (!(await rateLimit(`connect:${clientIp(request)}`, 5, 3600))) return tooMany()
   try {
     const body = await request.json()
     const { firstName, lastName, email, company, phone, inquiryType, message } = body

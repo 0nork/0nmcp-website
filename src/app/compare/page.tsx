@@ -4,6 +4,7 @@ import Link from 'next/link'
 import comparisonsData from '@/data/comparisons.json'
 import { STATS, STATS_DISPLAY } from '@/data/stats'
 import AnimatedGrid from '@/components/AnimatedGrid'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: '0nMCP vs Every AI Tool — Best AI Software Comparison 2026 | Claude vs GPT vs Gemini vs Zapier',
@@ -305,9 +306,9 @@ export default function ComparePage() {
 
   return (
     <div className="homepage">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }} />
 
       {/* ═══════════════════════════════════════════════════════
           HERO: "0nMCP vs Every AI Tool on the Planet"

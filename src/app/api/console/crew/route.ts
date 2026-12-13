@@ -44,6 +44,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Agent id and name required' }, { status: 400 })
     }
 
+    // upsert on id would overwrite another user's agent with the same id.
+    const { data: holder } = await admin.from('crew_agents').select('user_id').eq('id', agent.id).maybeSingle()
+    if (holder && holder.user_id !== user.id) {
+      return NextResponse.json({ error: 'Agent id already in use' }, { status: 409 })
+    }
+
     const { error } = await admin.from('crew_agents').upsert({
       id: agent.id,
       user_id: user.id,

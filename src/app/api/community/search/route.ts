@@ -23,7 +23,11 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const pattern = `%${q}%`
+  // q goes into a PostgREST or() filter: drop the characters that filter
+  // syntax and LIKE give meaning to, so a search term stays a search term.
+  const term = q.replace(/[,()%*_\\:."'`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100)
+  if (term.length < 2) return NextResponse.json({ results: [], total: 0 })
+  const pattern = `%${term}%`
 
   // Search threads: match on title or body
   const threadsQuery = supabase
@@ -38,7 +42,7 @@ export async function GET(request: NextRequest) {
       score,
       group_id,
       user_id,
-      profiles(full_name, email),
+      profiles(full_name),
       community_groups(slug, name)
     `)
     .or(`title.ilike.${pattern},body.ilike.${pattern}`)
@@ -54,7 +58,7 @@ export async function GET(request: NextRequest) {
       created_at,
       user_id,
       thread_id,
-      profiles(full_name, email),
+      profiles(full_name),
       community_threads(title, slug)
     `)
     .ilike('body', pattern)

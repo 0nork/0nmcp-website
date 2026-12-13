@@ -9,6 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken }                  from '@/lib/crm/token-store'
+import { safeEqual } from '@/lib/security/guards'
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -40,10 +41,9 @@ export interface AgentPayload {
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 function isAuthorized(req: NextRequest): boolean {
-  const bearer = req.headers.get('authorization')
-  if (bearer === `Bearer ${process.env.WEB0N_INTERNAL_API_KEY}`) return true
-  const secret = req.headers.get('x-webhook-secret')
-  if (secret && secret === process.env.WEB0N_WEBHOOK_SECRET) return true
+  // Unset secrets match nothing (safeEqual), so a missing env var fails closed.
+  if (safeEqual(req.headers.get('authorization'), process.env.WEB0N_INTERNAL_API_KEY ? `Bearer ${process.env.WEB0N_INTERNAL_API_KEY}` : '')) return true
+  if (safeEqual(req.headers.get('x-webhook-secret'), process.env.WEB0N_WEBHOOK_SECRET)) return true
   return false
 }
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { callAI } from '@/lib/ai-provider'
+import { requireUser, rateLimit, tooMany } from '@/lib/security/guards'
 
 const ONMCP_SERVICES = [
   'crm', 'stripe', 'sendgrid', 'slack', 'discord', 'twilio', 'github',
@@ -69,6 +70,11 @@ function buildMockResult(content: string, filename: string) {
 }
 
 export async function POST(request: NextRequest) {
+  // Signed-in only, and capped per person: every call spends the platform's AI keys.
+  const { user: aiCaller, denied: aiDenied } = await requireUser()
+  if (aiDenied) return aiDenied
+  if (!(await rateLimit(`ai:migrate:${aiCaller.id}`, 20, 3600))) return tooMany()
+
   try {
     const body = await request.json()
     const { content, filename } = body

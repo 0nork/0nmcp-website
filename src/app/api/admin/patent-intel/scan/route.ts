@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin, rateLimit, tooMany } from '@/lib/security/guards'
 
 const supabase = () => createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || '',
@@ -10,9 +11,18 @@ const supabase = () => createClient(
 const RATE_LIMIT_MS = 30 * 60 * 1000
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const scanType = body.scan_type || 'all'
+
+    // One limit for all scan types: the per-type check below reads intel_scans,
+    // which a failed insert in runScan never fills.
+    if (!(await rateLimit('patent-intel:scan', 2, 30 * 60))) {
+      return tooMany('A scan was started recently. Try again in 30 minutes.')
+    }
 
     // Check rate limit
     const db = supabase()

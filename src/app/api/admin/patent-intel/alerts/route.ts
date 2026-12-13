@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin } from '@/lib/security/guards'
 
 function db() {
   return createClient(
@@ -9,6 +10,9 @@ function db() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const { data, error } = await db()
     .from('intel_alerts')
     .select('*, intel_findings(*)')
@@ -22,6 +26,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const body = await request.json()
 
   if (body.mark_all_read) {

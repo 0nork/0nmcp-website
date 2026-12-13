@@ -1,6 +1,7 @@
 import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: '0nMCP for Claude — Universal MCP Server for Claude Desktop & Claude Code | 0nMCP',
@@ -167,7 +168,7 @@ const FAQ = [
 export default function ClaudeIntegrationPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <main className="bg-[var(--bg-primary)] text-[var(--text-primary)] min-h-screen">
 

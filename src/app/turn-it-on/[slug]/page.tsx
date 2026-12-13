@@ -22,6 +22,7 @@ import ComparisonTable from '@/components/turn-it-on/ComparisonTable'
 import ConfigSnippet from '@/components/turn-it-on/ConfigSnippet'
 import RelatedCapabilities from '@/components/turn-it-on/RelatedCapabilities'
 import FAQSection from '@/components/turn-it-on/FAQSection'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 // Generate static params for both services (26) and capabilities (126) = 152 pages
 export function generateStaticParams() {
@@ -153,7 +154,7 @@ function ServicePage({ slug }: { slug: string }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
       />
 
       {/* Hero */}
@@ -486,7 +487,7 @@ function CapabilityPage({ slug }: { slug: string }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
       />
 
       {/* Section 1: CapabilityHero */}

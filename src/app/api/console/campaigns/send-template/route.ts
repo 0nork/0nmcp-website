@@ -21,12 +21,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveAuth } from '@/lib/token-auth'
 import { locationPit } from '@/lib/crm-pits'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 
 export async function POST(request: NextRequest) {
   const auth = await resolveAuth(request)
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // Every key this route can pick is a platform key, so it is the owner's/admins' tool.
+  if (!(await isOwnerOrAdmin(auth.userId))) {
+    return NextResponse.json({ error: 'Not available on this account' }, { status: 403 })
+  }
 
   const body = await request.json()
   const { locationId, name, subject, preheader, html, testContactId } = body

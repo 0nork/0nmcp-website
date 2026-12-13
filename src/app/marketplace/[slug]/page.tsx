@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import ServiceIcon, { ALL_SERVICES } from '@/components/ServiceLogos'
 import MarketplaceCard from '@/components/marketplace/MarketplaceCard'
 import { getCategoryColor } from '@/components/marketplace/MarketplaceTypes'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 export const revalidate = 3600
 
@@ -111,8 +112,8 @@ export default async function MarketplaceDetailPage({ params }: { params: Promis
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd) }} />
 
       <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '0 1.5rem 4rem' }}>
         {/* Breadcrumb */}

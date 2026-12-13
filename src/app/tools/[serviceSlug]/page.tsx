@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import servicesData from '@/data/services.json'
 import { ToolFlowDoc } from '@/components/console/ToolFlowDoc'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 interface Props {
   params: Promise<{ serviceSlug: string }>
@@ -74,8 +75,8 @@ export default async function ServiceToolPage({ params }: Props) {
   return (
     <div className="pt-28 pb-24 px-4 md:px-8">
       <div className="max-w-4xl mx-auto">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(howToJsonLd) }} />
 
         {/* Breadcrumb */}
         <nav className="text-xs mb-4 flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }} aria-label="Breadcrumb">

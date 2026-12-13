@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCommandDb } from '@/lib/command-db'
+import { requireAdmin } from '@/lib/security/guards'
 
 // GET /api/command/directives — list active directives
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const active = req.nextUrl.searchParams.get('active') !== 'false'
   const category = req.nextUrl.searchParams.get('category')
@@ -20,6 +24,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/command/directives — add a directive
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
 
@@ -35,6 +42,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH /api/command/directives — update a directive by directive_id
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   const db = getCommandDb()
   const body = await req.json()
   const { directive_id, ...updates } = body

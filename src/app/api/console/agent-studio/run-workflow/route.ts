@@ -12,6 +12,7 @@ import {
   getSnapshotStats,
   SERVICE_ACTIONS,
 } from '@/lib/builder/executable-services'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -102,8 +103,10 @@ export async function POST(request: NextRequest) {
   // ── Step 2: Auto-provision CRM account if needed ──
   const account = await getOrCreateCrmAccount(user.id)
 
-  const agentId = account?.default_agent_id || process.env.CRM_AGENT_STUDIO_AGENT_ID || ''
-  const locationId = account?.location_id || process.env.CRM_AGENT_STUDIO_LOCATION_ID || ''
+  // Platform agent/location fallback: owner/admin only (customers use their own sub-account).
+  const houseOk = await isOwnerOrAdmin(user.id)
+  const agentId = account?.default_agent_id || (houseOk ? process.env.CRM_AGENT_STUDIO_AGENT_ID : '') || ''
+  const locationId = account?.location_id || (houseOk ? process.env.CRM_AGENT_STUDIO_LOCATION_ID : '') || ''
 
   if (!agentId) {
     return NextResponse.json({ error: 'No Agent Studio agent configured' }, { status: 404 })

@@ -176,6 +176,12 @@ export async function POST(request: NextRequest) {
     ? (process.env[yearlyEnvKey] || plan.priceId)
     : plan.priceId
 
+  // No price for the target plan means Stripe cannot bill it, so the plan does
+  // not change either (it used to: the profile was upgraded for free).
+  if (!targetPriceId) {
+    return NextResponse.json({ error: 'That plan is not available to switch to right now.' }, { status: 400 })
+  }
+
   if (targetPriceId) {
     // Update subscription with proper proration behavior
     await stripe.subscriptions.update(sub.stripe_subscription_id, {

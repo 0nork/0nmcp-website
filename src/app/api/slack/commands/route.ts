@@ -28,6 +28,7 @@ import {
   codeBlock,
 } from '@/lib/slack'
 import type { SlackBlock } from '@/lib/slack'
+import { slackTeamAllowed } from '@/lib/security/slack-allow'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -57,6 +58,9 @@ export async function POST(request: NextRequest) {
 
   // Parse form-encoded body
   const params = new URLSearchParams(rawBody)
+  if (!(await slackTeamAllowed(params.get('team_id')))) {
+    return NextResponse.json({ response_type: 'ephemeral', text: 'This workspace is not enabled for 0nMCP yet.' })
+  }
   const commandText = (params.get('text') || '').trim()
   const responseUrl = params.get('response_url') || ''
 

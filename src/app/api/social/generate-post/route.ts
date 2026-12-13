@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireAdmin } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
@@ -177,6 +178,9 @@ Write ONLY the post content. No meta-commentary.`
  * Returns: { post, archetype, platform, valid }
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const { name, bio, platform: socialPlatform, interests, user_id } = body

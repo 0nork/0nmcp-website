@@ -13,7 +13,7 @@ function getAdmin() {
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const search = searchParams.get('search') || ''
-  const limit = parseInt(searchParams.get('limit') || '50')
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50') || 50))
   const cursor = searchParams.get('cursor') || ''
 
   const admin = getAdmin()
@@ -28,8 +28,10 @@ export async function GET(request: NextRequest) {
     .order('updated_at', { ascending: false })
     .limit(limit)
 
-  if (search) {
-    query = query.or(`name.ilike.%${search}%,title.ilike.%${search}%,description.ilike.%${search}%`)
+  // search goes into a PostgREST or() filter: strip filter/LIKE syntax first.
+  const term = search.replace(/[,()%*_\\:."'`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100)
+  if (term) {
+    query = query.or(`name.ilike.%${term}%,title.ilike.%${term}%,description.ilike.%${term}%`)
   }
 
   if (cursor) {

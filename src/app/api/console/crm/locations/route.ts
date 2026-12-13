@@ -91,6 +91,19 @@ export async function GET() {
  * POST /api/console/crm/locations
  * Set the user's active location. Body: { locationId, pitToken? }
  */
+/** Does this key actually open this location? One read against the CRM. */
+async function pitReachesLocation(pit: string, locationId: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://services.leadconnectorhq.com/locations/${encodeURIComponent(locationId)}`, {
+      headers: { Authorization: `Bearer ${pit}`, Version: '2021-07-28', Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
 export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServer()
   if (!supabase) {
@@ -118,8 +131,8 @@ export async function POST(request: NextRequest) {
     action?: 'add' | 'update' | 'remove' | undefined
   }
 
-  if (!locationId) {
-    return NextResponse.json({ error: 'locationId is required' }, { status: 400 })
+  if (!locationId || !/^[A-Za-z0-9_-]{6,64}$/.test(locationId)) {
+    return NextResponse.json({ error: 'A valid locationId is required' }, { status: 400 })
   }
 
   const admin = createClient(
@@ -130,9 +143,30 @@ export async function POST(request: NextRequest) {
   // Get existing account
   const { data: existing } = await admin
     .from('user_crm_accounts')
-    .select('id, metadata')
+    .select('id, location_id, metadata')
     .eq('user_id', user.id)
-    .single()
+    .maybeSingle()
+
+  // Binding a location decides which CRM this account works in (and, for the
+  // sub-account provisioning made, whether the platform key is used). So a
+  // non-admin may only bind a location they prove with a key that reaches it,
+  // or switch back to one already proven / provisioned for them.
+  const privileged = await isOwnerOrAdmin(user.id)
+  if (!privileged && action !== 'remove') {
+    if (pitToken) {
+      if (!(await pitReachesLocation(pitToken, locationId))) {
+        return NextResponse.json({ error: 'That key does not open this location. Check the location id and key.' }, { status: 403 })
+      }
+    } else {
+      const meta0 = (existing?.metadata as Record<string, unknown>) || {}
+      const pits0 = (meta0.pit_tokens as Record<string, string> | undefined) || {}
+      const provisionedHere = !!meta0.provisioned_via && String(existing?.location_id || '').trim() === locationId
+      const allowedWithoutKey = action === 'update' ? !!pits0[locationId] || provisionedHere : !!pits0[locationId] || provisionedHere
+      if (!allowedWithoutKey) {
+        return NextResponse.json({ error: 'Add this location with its private integration key first.' }, { status: 403 })
+      }
+    }
+  }
 
   const currentMeta = (existing?.metadata as Record<string, unknown>) || {}
   const additionalLocations = (currentMeta.additional_locations as Array<{ id: string; name: string; pitToken?: string }>) || []

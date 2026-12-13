@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAdmin } from '@/lib/security/guards'
 
 /**
  * POST /api/courses/generate
@@ -80,6 +81,9 @@ function generateTemplate(topic: string, audience: string, lessonCount: number, 
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const {

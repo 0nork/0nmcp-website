@@ -4,6 +4,7 @@ import { callAIChat } from '@/lib/ai-provider'
 import { EXECUTION_TOOLS, executeAction, type ExecutionResult } from '@/lib/execution-engine'
 import { getUserCredentials } from '@/lib/vault-bridge'
 import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
+import { requireUser, rateLimit, tooMany } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -149,6 +150,11 @@ When you execute an action, tell the user what you did and show the real result 
 /* ──────────────────────────────────────────── */
 
 export async function POST(request: NextRequest) {
+  // Signed-in only, and capped per person: every call spends the platform's AI keys.
+  const { user: aiCaller, denied: aiDenied } = await requireUser()
+  if (aiDenied) return aiDenied
+  if (!(await rateLimit(`ai:console-create:${aiCaller.id}`, 30, 3600))) return tooMany()
+
   const supabase = await createSupabaseServer()
   if (!supabase) {
     return NextResponse.json({ error: 'Not configured' }, { status: 500 })

@@ -2,6 +2,7 @@ import { withCro9Meta } from '@/lib/cro9-meta'
 import type { Metadata } from 'next'
 import { STATS, STATS_DISPLAY } from '@/data/stats'
 import GoClient from './GoClient'
+import { jsonLd as safeJsonLd } from '@/lib/security/html'
 
 const metadataBase: Metadata = {
   title: `0nMCP — The AI Operating System for Business | ${STATS_DISPLAY.tools} Tools, ${STATS_DISPLAY.services} Services, One Command`,
@@ -34,7 +35,7 @@ export default function GoPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: safeJsonLd({
             '@context': 'https://schema.org',
             '@graph': [
               {

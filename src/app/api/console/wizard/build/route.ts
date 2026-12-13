@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { callAI } from '@/lib/ai-provider'
+import { requireUser, rateLimit, tooMany } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -234,6 +235,11 @@ function generateFallbackWorkflow(body: RequestBody): Record<string, unknown> {
 /* ──────────────────────────────────────────── */
 
 export async function POST(request: NextRequest) {
+  // Signed-in only, and capped per person: every call spends the platform's AI keys.
+  const { user: aiCaller, denied: aiDenied } = await requireUser()
+  if (aiDenied) return aiDenied
+  if (!(await rateLimit(`ai:wizard-build:${aiCaller.id}`, 30, 3600))) return tooMany()
+
   // Optional auth check
   const supabase = await createSupabaseServer()
   if (supabase) {

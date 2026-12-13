@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireUser } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -97,6 +98,10 @@ function aggregateTopItems(
 }
 
 export async function GET(request: Request) {
+  const { user: __verifiedUser, denied } = await requireUser()
+  if (denied) return denied
+  void __verifiedUser
+
   try {
     const { searchParams } = new URL(request.url)
     const siteId = searchParams.get('site_id')

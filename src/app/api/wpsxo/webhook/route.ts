@@ -20,9 +20,9 @@ export async function POST(req: NextRequest) {
 
   let event: Stripe.Event
   try {
-    event = WEBHOOK_SECRET
-      ? stripe.webhooks.constructEvent(body, sig, WEBHOOK_SECRET)
-      : JSON.parse(body) as Stripe.Event
+    // No secret, no event: an unsigned body must never be trusted as Stripe's.
+    if (!WEBHOOK_SECRET) throw new Error('webhook secret not configured')
+    event = stripe.webhooks.constructEvent(body, sig, WEBHOOK_SECRET)
   } catch (err) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }

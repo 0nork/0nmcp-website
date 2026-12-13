@@ -91,7 +91,7 @@ export async function POST() {
       `Proof ID: ${proofId}`,
     ].join('\n')
 
-    const res = await fetch(`${CRM_BASE}/contacts/${contactId}/notes`, {
+    const res = await fetch(`${CRM_BASE}/contacts/${encodeURIComponent(String(contactId))}/notes`, {
       method: 'POST',
       headers: getCrmHeaders(config.pitToken),
       body: JSON.stringify({ body: noteBody }),
@@ -110,7 +110,7 @@ export async function POST() {
 
   // ── Step 3: Add extra tag to prove tag endpoint works ──
   try {
-    const res = await fetch(`${CRM_BASE}/contacts/${contactId}/tags`, {
+    const res = await fetch(`${CRM_BASE}/contacts/${encodeURIComponent(String(contactId))}/tags`, {
       method: 'POST',
       headers: getCrmHeaders(config.pitToken),
       body: JSON.stringify({ tags: [`proof-${new Date().toISOString().slice(0, 10)}`] }),

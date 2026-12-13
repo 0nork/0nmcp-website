@@ -7,6 +7,8 @@ import { resolveProviderOrder, callProvider, getProviderKey, type AIProviderId }
 import { getServiceListForPrompt, getSnapshotStats } from '@/lib/builder/executable-services'
 import { executeAgent } from '@/lib/agent-studio'
 import { getOrCreateCrmAccount, getActiveSession, upsertSession, incrementExecutionCount } from '@/lib/crm-provisioning'
+import { isOwnerOrAdmin } from '@/lib/crm-eligibility'
+import { requireUser, rateLimit, tooMany } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -661,6 +663,11 @@ function getLocalResponse(message: string): string | null {
 }
 
 export async function POST(request: NextRequest) {
+  // Signed-in only, and capped per person: every call spends the platform's AI keys.
+  const { user: aiCaller, denied: aiDenied } = await requireUser()
+  if (aiDenied) return aiDenied
+  if (!(await rateLimit(`ai:chat:${aiCaller.id}`, 300, 3600))) return tooMany()
+
   // Verify auth
   const supabase = await createSupabaseServer()
   if (!supabase) {
@@ -759,8 +766,10 @@ export async function POST(request: NextRequest) {
     try {
       console.log('[chat] Layer 1.5 (Agent Studio) — attempting...')
       const crmAccount = await getOrCreateCrmAccount(user.id)
-      const agentId = crmAccount?.default_agent_id || process.env.CRM_AGENT_STUDIO_AGENT_ID || ''
-      const locationId = crmAccount?.location_id || process.env.CRM_AGENT_STUDIO_LOCATION_ID || ''
+      // Platform agent/location fallback: owner/admin only (customers use their own sub-account).
+      const houseOk = await isOwnerOrAdmin(user.id)
+      const agentId = crmAccount?.default_agent_id || (houseOk ? process.env.CRM_AGENT_STUDIO_AGENT_ID : '') || ''
+      const locationId = crmAccount?.location_id || (houseOk ? process.env.CRM_AGENT_STUDIO_LOCATION_ID : '') || ''
 
       if (agentId && locationId) {
         const existingSession = await getActiveSession(user.id, agentId).catch(() => null)

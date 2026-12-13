@@ -6,10 +6,13 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { computeScore, type ClientScoreInputs } from '@/lib/0nexec/scoring-engine'
 import { dispatchAlerts } from '@/lib/0nexec/alert-dispatcher'
+import { cronAuthorized, cronDenied } from '@/lib/security/guards'
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
 export async function GET(req: Request) {
+  if (!cronAuthorized(req)) return cronDenied()
+
   // Verify cron secret
   const authHeader = req.headers.get('authorization')
   if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {

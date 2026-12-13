@@ -1,5 +1,5 @@
 import { BlogPost } from './types'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { scoreAEO } from './aeo-scorer'
 
 /**
@@ -53,7 +53,7 @@ function buildRow(post: BlogPost, slug: string, opts: { publish: boolean }) {
  */
 async function scoreAndPersistAEO(postId: string, post: BlogPost) {
   try {
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
 
     const { score, factors } = scoreAEO({
@@ -91,7 +91,7 @@ async function scoreAndPersistAEO(postId: string, post: BlogPost) {
 }
 
 export async function saveDraft(post: BlogPost): Promise<string> {
-  const supabase = await createSupabaseServer()
+  const supabase = createSupabaseAdmin()
   if (!supabase) throw new Error('Supabase not configured')
 
   const slug = post.slug || slugify(post.title)
@@ -127,7 +127,7 @@ export async function saveDraft(post: BlogPost): Promise<string> {
  * the others save as drafts.
  */
 export async function savePublished(post: BlogPost): Promise<{ id: string; slug: string }> {
-  const supabase = await createSupabaseServer()
+  const supabase = createSupabaseAdmin()
   if (!supabase) throw new Error('Supabase not configured')
 
   const slug = post.slug || slugify(post.title)
@@ -158,7 +158,7 @@ export async function savePublished(post: BlogPost): Promise<{ id: string; slug:
 }
 
 export async function publishPost(post: BlogPost): Promise<string> {
-  const supabase = await createSupabaseServer()
+  const supabase = createSupabaseAdmin()
   if (!supabase) throw new Error('Supabase not configured')
 
   if (post.id) {
@@ -192,7 +192,7 @@ export async function publishPostById(postId: string): Promise<{
   title: string
   publishedAt: string
 }> {
-  const supabase = await createSupabaseServer()
+  const supabase = createSupabaseAdmin()
   if (!supabase) throw new Error('Supabase not configured')
 
   // Re-mirror content → body on publish in case the row was originally

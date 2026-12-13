@@ -147,9 +147,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // Step 4 — Trigger initial website build if web0n is included in plan
     // (Only fires if plan includes web0n access — extend this logic per plan tier)
+    // The build request's own status is kept and returned: this call used to be
+    // fire-and-forget, so a refused build looked exactly like a started one.
+    let websiteBuild: { status: number; ok: boolean } | null = null
     if (plan === 'pro' || plan === 'enterprise') {
       const apiBase = process.env.NEXT_PUBLIC_WEB0N_API_BASE || 'https://0nmcp.com'
-      await fetch(`${apiBase}/api/crm-agent/trigger`, {
+      if (!process.env.WEB0N_INTERNAL_API_KEY) console.error('[provision] WEB0N_INTERNAL_API_KEY is not set; the website build trigger will be refused')
+      const buildRes = await fetch(`${apiBase}/api/crm-agent/trigger`, {
         method:  'POST',
         headers: {
           'Content-Type':  'application/json',
@@ -164,7 +168,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           contactId,
           action:      'build_website',
         }),
-      })
+      }).catch((e: unknown) => { console.error('[provision] website build trigger failed:', e); return null })
+      websiteBuild = { status: buildRes?.status ?? 0, ok: !!buildRes?.ok }
+      if (!buildRes?.ok) console.error(`[provision] website build trigger answered ${buildRes?.status ?? 'no response'}`)
     }
 
     return NextResponse.json({
@@ -173,6 +179,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       companyId,
       contactId:  contactId ?? null,
       plan,
+      websiteBuild,
       message:    `Add0n provisioned for ${clientName}`,
     })
 

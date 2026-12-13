@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 
 export async function GET() {
   try {
-    const supabase = await createSupabaseServer()
+    // profiles are not readable through the public API; count server-side
+    const supabase = createSupabaseAdmin()
     if (!supabase) return NextResponse.json({ count: 0, total: 100 })
     const { count } = await supabase
       .from('profiles')

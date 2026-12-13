@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +44,13 @@ export async function POST(request: NextRequest) {
 
   // Download by listingId — must be free or purchased
   if (listingId) {
-    const { data: listing } = await supabase
+    // The workflow body is not readable through the public API (paid content); the server
+    // reads it with the service role and serves it only after the free/purchased check below.
+    const admin = createSupabaseAdmin()
+    if (!admin) {
+      return NextResponse.json({ error: 'Not configured' }, { status: 500 })
+    }
+    const { data: listing } = await admin
       .from('store_listings')
       .select('slug, workflow_data, price')
       .eq('id', listingId)

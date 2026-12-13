@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 
 /**
  * GET /api/community/threads/[slug] — Thread detail + nested replies + votes
@@ -12,12 +13,16 @@ export async function GET(
   const supabase = await createSupabaseServer()
   if (!supabase) return NextResponse.json({ error: 'DB not configured' }, { status: 500 })
 
+  // Author profiles are not readable through the public API; public fields are read with the
+  // service role (never the author's email).
+  const reader = createSupabaseAdmin() || supabase
+
   // Get thread with author profile and group
-  const { data: thread, error } = await supabase
+  const { data: thread, error } = await reader
     .from('community_threads')
     .select(`
       *,
-      profiles(full_name, email, karma, reputation_level, avatar_url),
+      profiles(full_name, karma, reputation_level, avatar_url),
       community_groups(name, slug, icon, color)
     `)
     .eq('slug', slug)
@@ -29,9 +34,9 @@ export async function GET(
   supabase.rpc('increment_view_count' as string, { thread_id: thread.id }).then()
 
   // Get replies with author profiles
-  const { data: posts } = await supabase
+  const { data: posts } = await reader
     .from('community_posts')
-    .select('*, profiles(full_name, email, karma, reputation_level, avatar_url)')
+    .select('*, profiles(full_name, karma, reputation_level, avatar_url)')
     .eq('thread_id', thread.id)
     .order('created_at', { ascending: true })
 

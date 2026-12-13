@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { stripe } from '@/lib/stripe'
 
 export const dynamic = 'force-dynamic'
@@ -137,9 +138,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'productId and tierKey required' }, { status: 400 })
   }
 
+  // Subscription rows are written server-side only (users cannot write their own tier).
+  const admin = createSupabaseAdmin()
+  if (!admin) {
+    return NextResponse.json({ error: 'Not configured' }, { status: 500 })
+  }
+
   // Owner bypass — always gets full access
   if (user.email === OWNER_EMAIL) {
-    await supabase.from('product_subscriptions').upsert({
+    await admin.from('product_subscriptions').upsert({
       user_id: user.id,
       product_id: productId,
       tier: 'owner',
@@ -153,7 +160,7 @@ export async function POST(request: NextRequest) {
 
   // Free tier — instant activation
   if (tierKey === 'free') {
-    await supabase.from('product_subscriptions').upsert({
+    await admin.from('product_subscriptions').upsert({
       user_id: user.id,
       product_id: productId,
       tier: 'free',
@@ -213,8 +220,8 @@ export async function POST(request: NextRequest) {
     })
     stripeCustomerId = customer.id
 
-    // Save to profile
-    await supabase
+    // Save to profile (billing ids are not user-writable)
+    await admin
       .from('profiles')
       .update({ stripe_customer_id: customer.id })
       .eq('id', user.id)

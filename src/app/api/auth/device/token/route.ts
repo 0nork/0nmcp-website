@@ -98,8 +98,8 @@ export async function POST(request: NextRequest) {
 
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
 
-    // Insert api_tokens record
-    await admin.from('api_tokens').insert({
+    // Insert api_tokens record — fail closed: a token whose record was not stored must not be issued
+    const { error: tokenInsertError } = await admin.from('api_tokens').insert({
       user_id: dc.user_id,
       token_hash: tokenHash,
       refresh_token_hash: refreshHash,
@@ -108,6 +108,10 @@ export async function POST(request: NextRequest) {
       last_used_at: new Date().toISOString(),
       expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(), // 1 hour
     })
+    if (tokenInsertError) {
+      console.error('[device-auth] api_tokens insert failed:', tokenInsertError.message)
+      return NextResponse.json({ error: 'token_unavailable', message: 'Could not issue a token. Try again later.' }, { status: 500 })
+    }
 
     // Mark device code as consumed (delete it)
     await admin.from('device_codes').delete().eq('id', dc.id)

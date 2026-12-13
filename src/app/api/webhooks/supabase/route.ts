@@ -12,7 +12,8 @@ import {
   syncGroupLeft,
   syncCertification,
 } from '@/lib/crm-community-sync'
-import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
+import { timingSafeEqual } from 'crypto'
 
 const WEBHOOK_SECRET = process.env.SUPABASE_DB_WEBHOOK_SECRET || ''
 
@@ -30,8 +31,15 @@ interface WebhookPayload {
  */
 export async function POST(request: NextRequest) {
   // Verify webhook secret
-  const signature = request.headers.get('x-supabase-event-signature')
-  if (WEBHOOK_SECRET && signature !== WEBHOOK_SECRET) {
+  const signature = request.headers.get('x-supabase-event-signature') || ''
+  // Fail closed: without a configured secret nobody may post events (they send email and CRM syncs).
+  if (!WEBHOOK_SECRET) {
+    console.error('[webhooks/supabase] SUPABASE_DB_WEBHOOK_SECRET is not set; refusing all events')
+    return NextResponse.json({ error: 'Webhook not configured' }, { status: 503 })
+  }
+  const a = Buffer.from(signature)
+  const b = Buffer.from(WEBHOOK_SECRET)
+  if (a.length !== b.length || !timingSafeEqual(a, b)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -163,7 +171,7 @@ export async function POST(request: NextRequest) {
 
 async function lookupUserEmail(userId: string): Promise<{ email: string; fullName?: string } | null> {
   try {
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return null
     const { data } = await supabase
       .from('profiles')
@@ -212,7 +220,7 @@ async function handleNewThread(record: Record<string, unknown>) {
     let groupSlug = 'general'
     if (record.group_id) {
       try {
-        const supabase = await createSupabaseServer()
+        const supabase = createSupabaseAdmin()
         if (supabase) {
           const { data } = await supabase
             .from('community_groups')
@@ -246,7 +254,7 @@ async function handleNewReply(record: Record<string, unknown>) {
     if (!user) return
 
     // Look up thread info
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
     const { data: thread } = await supabase
       .from('community_threads')
@@ -285,7 +293,7 @@ async function handleBadgeAwarded(record: Record<string, unknown>) {
     const user = await lookupUserEmail(userId)
     if (!user) return
 
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
     const { data: badge } = await supabase
       .from('community_badges')
@@ -315,7 +323,7 @@ async function handleGroupJoin(record: Record<string, unknown>) {
     const user = await lookupUserEmail(userId)
     if (!user) return
 
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
     const { data: group } = await supabase
       .from('community_groups')
@@ -342,7 +350,7 @@ async function handleGroupLeave(record: Record<string, unknown>) {
     const user = await lookupUserEmail(userId)
     if (!user) return
 
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
     const { data: group } = await supabase
       .from('community_groups')
@@ -361,7 +369,7 @@ async function handlePersonaReplyChain(record: Record<string, unknown>) {
   if (!threadId) return
 
   try {
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
 
     // Check if this thread has any persona activity
@@ -433,7 +441,7 @@ async function grantReputationRuns(userId: string, newLevel: string, oldLevel: s
   if (newLevel === oldLevel) return // shouldn't happen but safety check
 
   try {
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
 
     // Grant Runs
@@ -479,7 +487,7 @@ async function handleCourseCompletion(record: Record<string, unknown>) {
   if (!userId || !courseId) return
 
   try {
-    const supabase = await createSupabaseServer()
+    const supabase = createSupabaseAdmin()
     if (!supabase) return
 
     // Check if ALL lessons in this course are completed

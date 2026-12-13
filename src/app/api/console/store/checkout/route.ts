@@ -49,8 +49,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
   }
 
-  // Fetch listing
-  const { data: listing, error: listingError } = await supabase
+  // Fetch listing (service role: workflow_data is not readable through the public API)
+  const { data: listing, error: listingError } = await getAdmin()
     .from('store_listings')
     .select('*')
     .eq('id', listingId)
@@ -225,8 +225,9 @@ async function completePurchase({ supabase, user, listing, listingId, amount, st
     }).then(() => {}) // fire and forget
   }
 
-  // Record purchase
-  await supabase.from('store_purchases').insert({
+  // Record purchase — server-side only; buyers can no longer insert purchase rows themselves
+  const admin = getAdmin()
+  await admin.from('store_purchases').insert({
     buyer_id: user.id,
     listing_id: listingId,
     workflow_id: workflowFileId,
@@ -237,7 +238,7 @@ async function completePurchase({ supabase, user, listing, listingId, amount, st
   })
 
   // Increment total_purchases
-  await supabase
+  await admin
     .from('store_listings')
     .update({ total_purchases: (listing.total_purchases || 0) + 1 })
     .eq('id', listingId)

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 
 /**
  * GET /api/community/threads — List threads (Reddit-style)
@@ -16,11 +17,14 @@ export async function GET(request: NextRequest) {
   const offset = parseInt(searchParams.get('offset') || '0')
   const timeframe = searchParams.get('timeframe') || 'all'
 
-  let query = supabase
+  // Author profiles are not readable through the public API; the server reads the public
+  // fields with the service role (never the author's email).
+  const reader = createSupabaseAdmin() || supabase
+  let query = reader
     .from('community_threads')
     .select(`
       *,
-      profiles(full_name, email, karma, reputation_level, avatar_url),
+      profiles(full_name, karma, reputation_level, avatar_url),
       community_groups(name, slug, icon, color)
     `, { count: 'exact' })
 

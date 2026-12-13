@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
+import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { executeAgent } from '@/lib/crm-provisioning'
 
 export const dynamic = 'force-dynamic'
@@ -95,7 +96,13 @@ export async function POST(request: NextRequest) {
     ai_employee: config,
   }
 
-  const { error } = await supabase
+  // user_crm_accounts is not user-writable (location/plan/metadata steer CRM access);
+  // the server writes only the ai_employee key, on the caller's own row.
+  const admin = createSupabaseAdmin()
+  if (!admin) {
+    return NextResponse.json({ error: 'Auth not configured' }, { status: 500 })
+  }
+  const { error } = await admin
     .from('user_crm_accounts')
     .update({ metadata: mergedMetadata })
     .eq('user_id', user.id)

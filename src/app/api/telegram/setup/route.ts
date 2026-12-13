@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
     console.log(`[telegram] Setting up bot: @${me.username} (${me.id})`)
 
     // 2. Register webhook
-    const webhookResult = await setWebhook(WEBHOOK_URL, secret)
+    const webhookResult = await setWebhook(WEBHOOK_URL, process.env.TELEGRAM_WEBHOOK_SECRET as string)
     console.log(`[telegram] Webhook registered: ${webhookResult}`)
 
     // 3. Set bot commands

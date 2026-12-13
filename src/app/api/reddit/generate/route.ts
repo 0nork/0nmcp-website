@@ -12,22 +12,33 @@ import { callAI } from '@/lib/ai-provider'
 import { pickSubreddit, TARGET_SUBREDDITS } from '@/lib/platforms/reddit'
 import { requireAdmin } from '@/lib/security/guards'
 
+const TONES = ['casual', 'technical', 'helpful', 'enthusiastic', 'dry_humor'] as const
+const CONTENT_TYPES = ['post', 'comment'] as const
+// Reddit subreddit names: letters, digits and underscores, 2-21 characters.
+const SUBREDDIT_NAME = /^[A-Za-z0-9_]{2,21}$/
+const MAX_TOPIC_LENGTH = 500
+
 export async function POST(req: Request) {
   const denied = await requireAdmin()
   if (denied) return denied
 
   try {
     const body = await req.json()
-    const {
-      topic,
-      subreddit,
-      tone = 'helpful',
-      contentType = 'post',
-      includeLink = true,
-    } = body
+    const { topic, subreddit } = body ?? {}
+    // Only known values reach the prompt; anything else falls back to the default.
+    const tone: string = TONES.includes(body?.tone) ? body.tone : 'helpful'
+    const contentType: string = CONTENT_TYPES.includes(body?.contentType) ? body.contentType : 'post'
+    const includeLink = body?.includeLink !== false
 
-    if (!topic) {
+    if (!topic || typeof topic !== 'string') {
       return NextResponse.json({ error: 'topic is required' }, { status: 400 })
+    }
+    if (topic.length > MAX_TOPIC_LENGTH) {
+      return NextResponse.json({ error: `topic must be ${MAX_TOPIC_LENGTH} characters or fewer` }, { status: 400 })
+    }
+    if (subreddit !== undefined && subreddit !== null && subreddit !== '' &&
+        (typeof subreddit !== 'string' || !SUBREDDIT_NAME.test(subreddit))) {
+      return NextResponse.json({ error: 'subreddit must be a subreddit name (letters, digits, underscores)' }, { status: 400 })
     }
 
     // Pick subreddit if not specified
@@ -145,7 +156,7 @@ export async function GET() {
 
   return NextResponse.json({
     subreddits: TARGET_SUBREDDITS,
-    tones: ['casual', 'technical', 'helpful', 'enthusiastic', 'dry_humor'],
-    contentTypes: ['post', 'comment'],
+    tones: TONES,
+    contentTypes: CONTENT_TYPES,
   })
 }

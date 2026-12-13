@@ -12,7 +12,8 @@ export const GOOGLE_CONNECT_SCOPES = [
   'https://www.googleapis.com/auth/userinfo.profile',
 
   // Tier 1 — Non-sensitive (no Google review needed)
-  'https://www.googleapis.com/auth/drive.file',
+  // No drive.file here: Google refuses drive.file together with the YouTube scopes below ("scopes that cannot be
+  // requested together", tested 2026-12-13), and the full 'drive' scope at the end of this list already covers it.
   'https://www.googleapis.com/auth/webmasters.readonly',
   'https://www.googleapis.com/auth/calendar.events.freebusy',
   'https://www.googleapis.com/auth/gmail.labels',

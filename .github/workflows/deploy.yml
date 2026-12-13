@@ -43,6 +43,13 @@ jobs:
           # see the lockfile note below.
           node-version: 20
 
+      # Credentials live in Vercel env vars, never in source. This fails the
+      # job — before install, env pull and build — when any tracked file holds
+      # a CRM PIT, a Stripe live secret or a Vercel env envelope, so such a
+      # commit never deploys. Output names file:line + a sha256 prefix only.
+      - name: No credentials in source
+        run: node scripts/check-committed-secrets.mjs
+
       - name: Enable corepack (pnpm/yarn support)
         run: |
           corepack enable

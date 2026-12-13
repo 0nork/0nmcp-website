@@ -20,13 +20,9 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveAuth } from '@/lib/token-auth'
+import { locationPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
-
-const LOCATION_PITS: Record<string, string> = {
-  'F76MNKOMQCMruMrumtdf': process.env.CRM_SPA_PIT || 'pit-bafea751-0228-4db1-a9f7-3d426b33713c',
-  'nphConTwfHcVE1oA0uep': process.env.CRM_PIT || 'pit-0317b406-8a47-478e-ac28-a88763a9bb3f',
-}
 
 export async function POST(request: NextRequest) {
   const auth = await resolveAuth(request)
@@ -39,7 +35,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'locationId, name, and html required' }, { status: 400 })
   }
 
-  const pit = LOCATION_PITS[locationId] || process.env.CRM_AGENCY_PIT
+  let pit: string | null | undefined
+  try {
+    pit = locationPit(locationId) || process.env.CRM_AGENCY_PIT
+  } catch (err) {
+    return NextResponse.json({ error: (err as Error).message }, { status: 500 })
+  }
   if (!pit) return NextResponse.json({ error: 'No PIT token for this location' }, { status: 400 })
 
   const headers = {

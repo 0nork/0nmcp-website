@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireCrmPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 // Marketing sub-location every 0nmcp.com signup lands in. The agency PIT
@@ -44,13 +45,12 @@ export async function POST(req: NextRequest) {
   }
 
   // Upsert contact in CRM
-  const pit = process.env.CRM_PIT || process.env.CRM_API_KEY || 'pit-0317b406-8a47-478e-ac28-a88763a9bb3f'
-
   const nameParts = name.split(' ')
   const firstName = nameParts[0] || email.split('@')[0]
   const lastName = nameParts.slice(1).join(' ') || ''
 
   try {
+    const pit = requireCrmPit('CRM_PIT')
     const res = await fetch(`${CRM_API}/contacts/upsert`, {
       method: 'POST',
       headers: {

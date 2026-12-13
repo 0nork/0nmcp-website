@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
+import { requireCrmPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 const CRM_VERSION = '2021-07-28'
 const CRM_LOCATION = 'nphConTwfHcVE1oA0uep'
-const CRM_PIT = process.env.CRM_PIT || 'pit-b7250922-356b-4131-b567-bbaaa9d08c61'
 
 export async function POST(req: NextRequest) {
   try {
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       await fetch(`${CRM_API}/contacts/`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${CRM_PIT}`,
+          'Authorization': `Bearer ${requireCrmPit('CRM_PIT')}`,
           'Content-Type': 'application/json',
           'Version': CRM_VERSION,
         },
@@ -43,9 +43,9 @@ export async function POST(req: NextRequest) {
           source: '0nmcp.com waitlist',
         }),
       })
-    } catch {
+    } catch (err) {
       // CRM failure is non-blocking — still store in Supabase
-      console.error('[request-access] CRM contact creation failed')
+      console.error('[request-access] CRM contact creation failed:', (err as Error).message)
     }
 
     // 2. Store in Supabase waitlist table

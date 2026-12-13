@@ -1,7 +1,7 @@
 // 0nBoard — New Signup Enrollment Workflow
 // Trigger: Inbound Webhook from 0nmcp.com signups
 // Enable: HTTP Requests, Moment.js (buttons above)
-// Add property: apikey → pit-2a95a657-c926-42d2-92f0-df232aa5d0a3
+// Add property: apikey → [stored in Vercel env CRM_PIT]
 
 var LOCATION_ID = 'nphConTwfHcVE1oA0uep';
 var API_BASE = 'https://services.leadconnectorhq.com';

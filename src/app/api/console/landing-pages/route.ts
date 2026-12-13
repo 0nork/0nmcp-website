@@ -20,16 +20,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveAuth } from '@/lib/token-auth'
 import { createClient } from '@supabase/supabase-js'
+import { hasLocationPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 
 function getAdmin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-}
-
-const LOCATION_PITS: Record<string, string> = {
-  'F76MNKOMQCMruMrumtdf': process.env.CRM_SPA_PIT || 'pit-bafea751-0228-4db1-a9f7-3d426b33713c',
-  'nphConTwfHcVE1oA0uep': process.env.CRM_PIT || 'pit-0317b406-8a47-478e-ac28-a88763a9bb3f',
 }
 
 const CRO9_SCRIPT = `
@@ -206,7 +202,7 @@ export async function POST(request: NextRequest) {
 
     // Optionally deploy to CRM funnel (if location has PIT)
     let funnelUrl: string | null = null
-    if (locationId && LOCATION_PITS[locationId]) {
+    if (locationId && hasLocationPit(locationId)) {
       // CRM funnel deployment would go here
       // For now, we save and let the user deploy from the console
     }

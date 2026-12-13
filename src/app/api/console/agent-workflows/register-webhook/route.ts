@@ -4,22 +4,17 @@
  * Registers the 0nMCP webhook runner URL with a CRM sub-location.
  * Body: { locationId, pitToken? }
  *
- * Uses the Spa PIT or agency PIT from env vars if not provided.
+ * Uses the agency PIT (env CRM_API_KEY) if pitToken is not provided.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveAuth } from '@/lib/token-auth'
+import { requireCrmPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_SITE_URL
   ? `${process.env.NEXT_PUBLIC_SITE_URL}/api/webhooks/crm`
   : 'https://0nmcp.com/api/webhooks/crm'
-
-// Known PIT tokens by location
-const LOCATION_PITS: Record<string, string> = {
-  'F76MNKOMQCMruMrumtdf': process.env.CRM_SPA_PIT || 'pit-bafea751-0228-4db1-a9f7-3d426b33713c',
-  'nphConTwfHcVE1oA0uep': process.env.CRM_PIT || 'pit-0317b406-8a47-478e-ac28-a88763a9bb3f',
-}
 
 const WEBHOOK_EVENTS = [
   'ContactCreate',
@@ -54,9 +49,14 @@ export async function POST(request: NextRequest) {
   if (!locationId) return NextResponse.json({ error: 'locationId required' }, { status: 400 })
 
   // Webhook management requires agency-level PIT, not location PIT
-  const agencyPit = process.env.CRM_AGENCY_PIT || 'pit-e789d87e-bc97-429e-abc3-ff46aa47a316'
-  const pit = body.pitToken || agencyPit
-  if (!pit) return NextResponse.json({ error: 'No agency PIT token available' }, { status: 400 })
+  let pit = body.pitToken
+  if (!pit) {
+    try {
+      pit = requireCrmPit('CRM_API_KEY')
+    } catch (err) {
+      return NextResponse.json({ error: `No agency PIT token available: ${(err as Error).message}` }, { status: 500 })
+    }
+  }
 
   const headers = {
     'Authorization': `Bearer ${pit}`,

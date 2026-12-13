@@ -5,18 +5,17 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { locationPit, requireCrmPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 
-// PIT tokens by location
-const PITS: Record<string, string> = {
-  'nphConTwfHcVE1oA0uep': process.env.CRM_PIT || 'pit-0317b406-8a47-478e-ac28-a88763a9bb3f',
-  'F76MNKOMQCMruMrumtdf': process.env.CRM_SPA_PIT || 'pit-bafea751-0228-4db1-a9f7-3d426b33713c',
-  '6MSqx0trfxgLxeHBJE1k': process.env.CRM_ROCKETOPP_PIT || '',
-}
-
+// PIT by location; any other location uses the agency key (env CRM_API_KEY).
+// Throws, naming the env var, when the token it needs is not set.
 function getPIT(locationId: string): string {
-  return PITS[locationId] || process.env.CRM_AGENCY_PIT || 'pit-e789d87e-bc97-429e-abc3-ff46aa47a316'
+  if (locationId === '6MSqx0trfxgLxeHBJE1k' && process.env.CRM_ROCKETOPP_PIT) {
+    return process.env.CRM_ROCKETOPP_PIT
+  }
+  return locationPit(locationId) ?? requireCrmPit('CRM_API_KEY')
 }
 
 export async function GET(req: NextRequest) {
@@ -25,9 +24,8 @@ export async function GET(req: NextRequest) {
   const limit = parseInt(req.nextUrl.searchParams.get('limit') || '20')
   const startAfter = req.nextUrl.searchParams.get('startAfter') || ''
 
-  const pit = getPIT(locationId)
-
   try {
+    const pit = getPIT(locationId)
     let url = `${CRM_API}/contacts/?locationId=${locationId}&limit=${limit}`
     if (search) url += `&query=${encodeURIComponent(search)}`
     if (startAfter) url += `&startAfter=${startAfter}&startAfterId=${startAfter}`

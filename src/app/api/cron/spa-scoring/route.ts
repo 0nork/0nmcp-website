@@ -13,18 +13,20 @@
 
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireCrmPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 const SPA_LOCATION = 'F76MNKOMQCMruMrumtdf'
-const SPA_PIT = process.env.CRM_SPA_PIT || 'pit-bafea751-0228-4db1-a9f7-3d426b33713c'
 
 function getAdmin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 }
 
+// Throws `CRM_SPA_PIT is not set` when the env var is missing; the handler's
+// catch turns that into a 500 naming it.
 function crmHeaders() {
   return {
-    'Authorization': `Bearer ${SPA_PIT}`,
+    'Authorization': `Bearer ${requireCrmPit('CRM_SPA_PIT')}`,
     'Version': '2021-07-28',
     'Content-Type': 'application/json',
   }

@@ -15,16 +15,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resolveAuth } from '@/lib/token-auth'
+import { hasLocationPit, locationPit } from '@/lib/crm-pits'
 
 const CRM_API = 'https://services.leadconnectorhq.com'
 
 function getAdmin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-}
-
-const LOCATION_PITS: Record<string, string> = {
-  'F76MNKOMQCMruMrumtdf': process.env.CRM_SPA_PIT || 'pit-bafea751-0228-4db1-a9f7-3d426b33713c',
-  'nphConTwfHcVE1oA0uep': process.env.CRM_PIT || 'pit-0317b406-8a47-478e-ac28-a88763a9bb3f',
 }
 
 export async function POST(request: NextRequest) {
@@ -100,10 +96,10 @@ export async function POST(request: NextRequest) {
 
   // Auto-register webhook for this location if we have a PIT
   let webhookRegistered = false
-  if (locationId && LOCATION_PITS[locationId]) {
+  if (locationId && hasLocationPit(locationId)) {
     try {
       const webhookUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://0nmcp.com'}/api/webhooks/crm`
-      const pit = LOCATION_PITS[locationId]
+      const pit = locationPit(locationId)
 
       // Check if already registered
       const listRes = await fetch(`${CRM_API}/webhooks/?locationId=${locationId}`, {
@@ -125,8 +121,9 @@ export async function POST(request: NextRequest) {
         }
         webhookRegistered = true
       }
-    } catch {
+    } catch (err) {
       // Non-fatal — workflow is saved, webhook can be registered later
+      console.error('[agent-workflows/deploy] webhook registration failed:', (err as Error).message)
     }
   }
 

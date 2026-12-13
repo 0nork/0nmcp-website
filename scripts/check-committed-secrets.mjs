@@ -26,7 +26,22 @@ const RULES = [
   { kind: 'stripe-live-secret', re: /\b(?:sk|rk)_live_[0-9A-Za-z]{20,}/g },
   // Vercel encrypted-env envelope stored as a value (a bare prefix in a detector is fine)
   { kind: 'vercel-env-envelope', re: /eyJ2Ijoidj[A-Za-z0-9+/=_-]{40,}/g },
+  // Standard-webhooks signing secret (Supabase auth hooks, Svix, Resend): v1,whsec_<base64>
+  { kind: 'webhook-signing-secret', re: /\bwhsec_[A-Za-z0-9+/=]{24,}/g },
+  // Supabase secret API key
+  { kind: 'supabase-secret-key', re: /\bsb_secret_[A-Za-z0-9_-]{20,}/g },
+  // Supabase service_role JWT (the anon JWT is public by design and is not flagged)
+  { kind: 'supabase-service-role-jwt', re: /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}/g, test: isServiceRoleJwt },
 ]
+
+function isServiceRoleJwt(token) {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'))
+    return payload && payload.role === 'service_role'
+  } catch {
+    return false
+  }
+}
 
 const MAX_BYTES = 5 * 1024 * 1024
 
@@ -56,8 +71,11 @@ for (const file of files) {
   scanned++
   const lines = buf.toString('utf8').split('\n')
   for (let i = 0; i < lines.length; i++) {
-    for (const { kind, re } of RULES) {
-      for (const m of lines[i].matchAll(re)) findings.push({ file, line: i + 1, kind, hash: h8(m[0]) })
+    for (const { kind, re, test } of RULES) {
+      for (const m of lines[i].matchAll(re)) {
+        if (test && !test(m[0])) continue
+        findings.push({ file, line: i + 1, kind, hash: h8(m[0]) })
+      }
     }
   }
 }

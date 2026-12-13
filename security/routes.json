@@ -292,10 +292,6 @@
       "access": "public",
       "why": "CORS * signup; captcha skipped when HCAPTCHA_SECRET unset (not in env list)"
     },
-    "src/app/api/auth/send-email/route.ts": {
-      "access": "signed-webhook",
-      "why": "signed by the sender"
-    },
     "src/app/api/auth/signout/route.ts": {
       "access": "public",
       "why": "Signs out caller own session"

@@ -1,0 +1,1588 @@
+{
+  "_doc": "Who may call each API route. access: user | admin | signed-webhook | cron-secret | service-token | public (a|b = either). Checked on every deploy by scripts/check-route-auth.mjs. A new route must be added here before it can ship.",
+  "markers": {
+    "user": [
+      "auth\\.getSession\\(",
+      "auth\\.getUser\\(",
+      "getClaims\\(",
+      "requireUser",
+      "requireAuth",
+      "getAuthedUser",
+      "getCurrentUser",
+      "withAuth",
+      "authenticate",
+      "verifyBearerToken",
+      "verifySkillToken",
+      "resolveUser",
+      "getUserFrom",
+      "sessionUser",
+      "requireSession",
+      "requireLocation\\(",
+      "getVerifiedUser\\(",
+      "getBearerUser\\(",
+      "resolveAuth\\(",
+      "getAuthContext",
+      "requireAdminUser\\(",
+      "validateToken\\(",
+      "/api/console/account",
+      "getUserCrmConfig\\(",
+      "getUserId\\("
+    ],
+    "admin": [
+      "requireAdmin",
+      "isAdmin",
+      "isOwnerOrAdmin",
+      "adminGate",
+      "admin-gate",
+      "requireOwner",
+      "is_admin",
+      "cronOrAdmin\\(",
+      "isAdminUser\\(",
+      "requireAdminUser\\(",
+      "ADMIN_EMAILS",
+      "ADMIN_EMAIL",
+      "OWNER_EMAIL",
+      "checkAdmin\\("
+    ],
+    "signed-webhook": [
+      "verify[A-Za-z]*Signature",
+      "constructEvent",
+      "timingSafeEqual",
+      "createHmac",
+      "ed25519",
+      "Ed25519",
+      "crypto\\.subtle\\.verify",
+      "verifyWebhook",
+      "verifyCrmRequest\\(",
+      "verifySlackRequest\\(",
+      "safeEqual\\("
+    ],
+    "cron-secret": [
+      "cronAuthorized\\(",
+      "cronOrAdmin\\(",
+      "requireCron",
+      "verifyCron",
+      "isAuthorizedCron",
+      "CRON_SECRET"
+    ],
+    "service-token": [
+      "timingSafeEqual",
+      "safeEqual\\(",
+      "INTERNAL_SECRET",
+      "SERVICE_TOKEN",
+      "x-0n3-internal",
+      "verifyServiceToken",
+      "requireServiceToken",
+      "verifyApiKey",
+      "isFlowAuthorized\\(",
+      "validateToken\\(",
+      "resolveAuth\\(",
+      "requireScope\\(",
+      "headers\\.get\\('authorization'\\)",
+      "x-webhook-secret",
+      "x-provision-secret",
+      "verifyToken\\(",
+      "verifyBearerToken",
+      "verifyService\\(",
+      "resolveCrmAuth",
+      "validateClientSecret",
+      "introspectToken",
+      "consumeAuthCode",
+      "MCP_API_KEY"
+    ]
+  },
+  "routes": {
+    "src/app/api/.well-known/jwks/route.ts": {
+      "access": "public",
+      "why": "Static JWKS public key; public by design"
+    },
+    "src/app/api/.well-known/oauth-authorization-server/route.ts": {
+      "access": "public",
+      "why": "OAuth metadata; public by design"
+    },
+    "src/app/api/.well-known/oauth-protected-resource/route.ts": {
+      "access": "public",
+      "why": "OAuth metadata; public by design"
+    },
+    "src/app/api/addons/catalog/route.ts": {
+      "access": "public",
+      "why": "public add-on catalogue (read only)"
+    },
+    "src/app/api/addons/install/route.ts": {
+      "access": "user",
+      "why": "Identity via self-fetch of /api/console/account (verified getSession); scoped to own user_id"
+    },
+    "src/app/api/addons/installed/route.ts": {
+      "access": "user",
+      "why": "Same self-fetch identity; scoped to own user_id"
+    },
+    "src/app/api/admin/billing/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/catalog/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email"
+    },
+    "src/app/api/admin/content/[id]/route.ts": {
+      "access": "admin",
+      "why": "getUser() + owner email"
+    },
+    "src/app/api/admin/content/post/route.ts": {
+      "access": "admin",
+      "why": "getUser() + owner email"
+    },
+    "src/app/api/admin/content/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/content/topics/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/defender/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email or profiles.is_admin (not user-writable)"
+    },
+    "src/app/api/admin/email/route.ts": {
+      "access": "admin",
+      "why": "Verified session (verify-session factory) + owner email"
+    },
+    "src/app/api/admin/indexing/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/knowledge/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/knowledge/sync-drive/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email"
+    },
+    "src/app/api/admin/notifications/route.ts": {
+      "access": "user",
+      "why": "Verified session; scoped to user.id (any user, own rows only)"
+    },
+    "src/app/api/admin/onboarding/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/patent-intel/alerts/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/patent-intel/cron/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/admin/patent-intel/findings/[id]/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/patent-intel/findings/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/patent-intel/scan/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/patent-intel/watchlist/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/reddit-engine/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email"
+    },
+    "src/app/api/admin/services/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/site-builder/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email (AI + CRM deploy, admin-only)"
+    },
+    "src/app/api/admin/sitemap-stats/route.ts": {
+      "access": "admin",
+      "why": "Counts only (profiles/threads/listings); low \u2014 gated 2026-12-13"
+    },
+    "src/app/api/admin/tier-switch/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email; updates own plan only"
+    },
+    "src/app/api/admin/todos/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email; scoped to user.id"
+    },
+    "src/app/api/admin/users/reset-password/route.ts": {
+      "access": "admin",
+      "why": "Verified session + owner email"
+    },
+    "src/app/api/admin/users/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/admin/vendors/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/affiliate/click/route.ts": {
+      "access": "public",
+      "why": "Click logging; public by design (writes hashed IP)"
+    },
+    "src/app/api/affiliate/convert/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/affiliate/services/route.ts": {
+      "access": "public",
+      "why": "Public affiliate link catalogue (55 rows); public by design"
+    },
+    "src/app/api/audit/page/route.ts": {
+      "access": "public",
+      "why": "free page audit tool; fetches public http(s) URLs only (lib/security/safe-fetch)"
+    },
+    "src/app/api/auth/callback/route.ts": {
+      "access": "public",
+      "why": "Supabase code exchange; redirect param concatenated to origin unchecked (open redirect if a victim-held code exists)"
+    },
+    "src/app/api/auth/device/approve/route.ts": {
+      "access": "user",
+      "why": "Verified session; approve any pending user_code (RFC 8628 phishing inherent). Selects non-existent columns -> broken"
+    },
+    "src/app/api/auth/device/code/route.ts": {
+      "access": "public",
+      "why": "Creates device code; public by design"
+    },
+    "src/app/api/auth/device/route.ts": {
+      "access": "public",
+      "why": "Creates device code (inserts non-existent columns -> 500); public by design"
+    },
+    "src/app/api/auth/device/token/route.ts": {
+      "access": "public",
+      "why": "OAuth device-code polling; the device code is the credential"
+    },
+    "src/app/api/auth/device/verify/route.ts": {
+      "access": "public",
+      "why": "Looks up pending user_code; public by design"
+    },
+    "src/app/api/auth/devices/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/auth/google-connect/callback/route.ts": {
+      "access": "user",
+      "why": "OAuth callback; state must equal the signed-in user"
+    },
+    "src/app/api/auth/google-connect/route.ts": {
+      "access": "user",
+      "why": "Verified session; builds consent URL with state=userId"
+    },
+    "src/app/api/auth/login/route.ts": {
+      "access": "public",
+      "why": "CORS * password-login proxy; no throttle (Supabase sees Vercel IPs)"
+    },
+    "src/app/api/auth/refresh/route.ts": {
+      "access": "public",
+      "why": "Refresh-token rotation by HMAC hash lookup; refresh_token_hash column missing in api_tokens -> never matches"
+    },
+    "src/app/api/auth/register/route.ts": {
+      "access": "public",
+      "why": "CORS * signup; captcha skipped when HCAPTCHA_SECRET unset (not in env list)"
+    },
+    "src/app/api/auth/send-email/route.ts": {
+      "access": "signed-webhook",
+      "why": "signed by the sender"
+    },
+    "src/app/api/auth/signout/route.ts": {
+      "access": "public",
+      "why": "Signs out caller own session"
+    },
+    "src/app/api/auth/sync-crm/route.ts": {
+      "access": "user",
+      "why": "Identity via self-fetch /api/console/account; upserts own email into house CRM location"
+    },
+    "src/app/api/auth/telegram/route.ts": {
+      "access": "public",
+      "why": "Telegram Login Widget sign-in; hash checked against the bot token"
+    },
+    "src/app/api/auth/vault-keys/route.ts": {
+      "access": "user",
+      "why": "Bearer Supabase access token verified with getUser(token); returns own plaintext AI keys (CORS * with bearer only)"
+    },
+    "src/app/api/autobuild/webhook/route.ts": {
+      "access": "service-token",
+      "why": "x-webhook-secret == WEB0N_WEBHOOK_SECRET (non-constant-time compare); caller locationId used with agency key"
+    },
+    "src/app/api/blog/generate/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/blog/publish/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/blog/seo/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/blog/subscribe/route.ts": {
+      "access": "public",
+      "why": "Public subscribe; sets confirmed=true without double opt-in"
+    },
+    "src/app/api/blog/trending/route.ts": {
+      "access": "public",
+      "why": "Published post titles; public"
+    },
+    "src/app/api/blog/unsubscribe/route.ts": {
+      "access": "public",
+      "why": "Unsubscribes any email without token"
+    },
+    "src/app/api/brand/assets/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/brand/generate/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/brand/profile/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/brand/sync-crm/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/builder/assets/[id]/route.ts": {
+      "access": "user",
+      "why": "Verified session; scoped to user_id"
+    },
+    "src/app/api/builder/assets/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/builder/export/[id]/route.ts": {
+      "access": "user",
+      "why": "Verified session; scoped; Runs deducted for paid formats"
+    },
+    "src/app/api/builder/generate/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/builder/marketing/route.ts": {
+      "access": "user",
+      "why": "Verified session; Runs balance check + deduction"
+    },
+    "src/app/api/builder/preview/[id]/route.ts": {
+      "access": "user",
+      "why": "Verified session; serves own AI HTML on main origin (self-XSS only)"
+    },
+    "src/app/api/canva/designs/route.ts": {
+      "access": "user",
+      "why": "Self-fetch identity; per-user Canva token"
+    },
+    "src/app/api/canva/oauth/callback/route.ts": {
+      "access": "user",
+      "why": "state cookie + getUser(access_token); cookie parse broken for base64- cookies (fails closed)"
+    },
+    "src/app/api/canva/oauth/install/route.ts": {
+      "access": "public",
+      "why": "Sets state/PKCE cookies; public by design"
+    },
+    "src/app/api/canva/oauth/status/route.ts": {
+      "access": "user",
+      "why": "Self-fetch identity; own row only"
+    },
+    "src/app/api/canvas/scan/route.ts": {
+      "access": "public",
+      "why": "free sitemap scanner; fetches public http(s) URLs only (lib/security/safe-fetch)"
+    },
+    "src/app/api/catalog/route.ts": {
+      "access": "public",
+      "why": "Static services catalogue"
+    },
+    "src/app/api/catalog/snapshot/route.ts": {
+      "access": "service-token",
+      "why": "tier=full/live accepts house CRM keys (CRM_API_KEY/CRM_PIT/CRM_AGENT_STUDIO_KEY) as API keys, incl. ?apiKey= query string"
+    },
+    "src/app/api/certifications/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/chat/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/chat/session/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/chatgpt/mcp/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/chatgpt/oauth/approve/route.ts": {
+      "access": "user",
+      "why": "Verified session; marks auth request authorized and returns redirect_to built from the auth request's redirect_uri, which authorize never checked against the client's registered URIs."
+    },
+    "src/app/api/chatgpt/oauth/authorize/route.ts": {
+      "access": "public",
+      "why": "OAuth authorize; redirect_uri must be registered for the client"
+    },
+    "src/app/api/chatgpt/oauth/register/route.ts": {
+      "access": "public",
+      "why": "OAuth dynamic client registration for ChatGPT; redirect hosts allow-listed"
+    },
+    "src/app/api/chatgpt/oauth/revoke/route.ts": {
+      "access": "public",
+      "why": "RFC 7009 revoke: possession of the refresh token is the authorization."
+    },
+    "src/app/api/chatgpt/oauth/token/route.ts": {
+      "access": "public",
+      "why": "OAuth token endpoint; PKCE, 10-minute single-use codes"
+    },
+    "src/app/api/checkout/embedded/route.ts": {
+      "access": "public",
+      "why": "Anonymous checkout allowed by design; user optional via verified session. Caller picks any priceId (7-day trial added to every subscription) and return_url (successUrl or Origin header). stripe_customer_id write goes through the user client and is refused by column grants."
+    },
+    "src/app/api/command-queue/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/command/directives/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/command/knowledge/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/command/sessions/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/command/stack/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/command/tasks/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/commands/route.ts": {
+      "access": "public",
+      "why": "static public command catalogue"
+    },
+    "src/app/api/community/groups/[slug]/join/route.ts": {
+      "access": "user",
+      "why": "Verified session; writes only the caller's own membership via RLS."
+    },
+    "src/app/api/community/groups/route.ts": {
+      "access": "user",
+      "why": "GET public list; POST verified session, created_by = caller."
+    },
+    "src/app/api/community/profiles/[id]/route.ts": {
+      "access": "public",
+      "why": "Service-role read but explicit safe projection (no email/ids/keys)."
+    },
+    "src/app/api/community/reactions/route.ts": {
+      "access": "user",
+      "why": "Verified session; own rows only."
+    },
+    "src/app/api/community/search/route.ts": {
+      "access": "public",
+      "why": "public forum search; author names only"
+    },
+    "src/app/api/community/threads/[slug]/posts/route.ts": {
+      "access": "user",
+      "why": "Verified session; stores raw body that /forum/[slug] puts unescaped into a JSON-LD script block (stored XSS). Returns profiles.email of the poster (own)."
+    },
+    "src/app/api/community/threads/[slug]/route.ts": {
+      "access": "public",
+      "why": "Public read but embeds profiles(email) for the author and every replier; also calls increment_view_count (anon-executable)."
+    },
+    "src/app/api/community/threads/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/community/votes/route.ts": {
+      "access": "user",
+      "why": "Verified session; own votes; DB CHECK limits vote to -1/1."
+    },
+    "src/app/api/connect/route.ts": {
+      "access": "public",
+      "why": "public contact form into the CRM; capped per visitor"
+    },
+    "src/app/api/connect/slack/callback/route.ts": {
+      "access": "user",
+      "why": "OAuth callback; state must equal the signed-in user"
+    },
+    "src/app/api/connect/slack/start/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/0ncode/route.ts": {
+      "access": "user",
+      "why": "resolveAuth (0n_ token or verified session). Any free account runs unmetered platform AI (OpenAI fallback, up to 8192 tokens, several calls)."
+    },
+    "src/app/api/console/account/route.ts": {
+      "access": "user",
+      "why": "Verified session; own profile only. Returns the caller's own master access_token in the body (hygiene)."
+    },
+    "src/app/api/console/affiliate/route.ts": {
+      "access": "user",
+      "why": "getUser; reads/updates only the caller's own referral code and referrals."
+    },
+    "src/app/api/console/agent-studio/agents/route.ts": {
+      "access": "user",
+      "why": "Scoped to user_crm_accounts.location_id (d08b011), but any free user can set that row to any location via POST /api/console/crm/locations."
+    },
+    "src/app/api/console/agent-studio/execute/route.ts": {
+      "access": "user",
+      "why": "Any free account messages the default house Agent Studio agent (CRM_AGENT_STUDIO_AGENT_ID) with the house key; the house agent holds house CRM keys in its nodes."
+    },
+    "src/app/api/console/agent-studio/provision/route.ts": {
+      "access": "user",
+      "why": "Plan-gated provisionUser (d08b011); no house fallback."
+    },
+    "src/app/api/console/agent-studio/run-workflow/route.ts": {
+      "access": "user",
+      "why": "Any free account sends arbitrary workflow JSON as instructions to the house Agent Studio agent."
+    },
+    "src/app/api/console/agent-workflows/deploy/route.ts": {
+      "access": "user|admin",
+      "why": "signed-in user; own data or admin only"
+    },
+    "src/app/api/console/agent-workflows/register-webhook/route.ts": {
+      "access": "user|admin",
+      "why": "signed-in user; own data or admin only"
+    },
+    "src/app/api/console/agent-workflows/route.ts": {
+      "access": "user",
+      "why": "User client; table is readable by all roles anyway. .or() filter built by string interpolation of location (low)."
+    },
+    "src/app/api/console/ai-employee/config/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/billing/route.ts": {
+      "access": "user",
+      "why": "Verified getUser; own Stripe customer only."
+    },
+    "src/app/api/console/campaigns/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/campaigns/send-template/route.ts": {
+      "access": "user",
+      "why": "resolveAuth only; caller locationId selects the key (F76... -> CRM_SPA_PIT, house -> CRM_PIT); creates a template in that CRM and sends a test email from that business to any contact."
+    },
+    "src/app/api/console/chat/route.ts": {
+      "access": "user",
+      "why": "getUser; a free user's unbounded message goes to the house Agent Studio agent/location (default agent), then platform AI keys."
+    },
+    "src/app/api/console/community/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/console/contacts/route.ts": {
+      "access": "user",
+      "why": "Signed-in and scoped to user_crm_accounts.location_id (258e7df) with locationPit (Spa id -> CRM_SPA_PIT); that row is self-assignable via POST /api/console/crm/locations."
+    },
+    "src/app/api/console/core-ai/route.ts": {
+      "access": "user",
+      "why": "Verified session; own settings only."
+    },
+    "src/app/api/console/create/route.ts": {
+      "access": "user",
+      "why": "Verified session. Any free account drives the platform ANTHROPIC_API_KEY tool loop (claude-sonnet-4, 4096 tokens x 5 iterations, 20x6000-char history); tools run with the user's own creds unless owner/admin."
+    },
+    "src/app/api/console/crew/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/crew/webhook/route.ts": {
+      "access": "cron-secret|signed-webhook",
+      "why": "No signature/secret. Any event type in the map triggers every user's active crew_agents, inserts crew_runs, POSTs to ONMCP_URL, returns agent ids/names. \u2014 gated 2026-12-13"
+    },
+    "src/app/api/console/crm/calendar/route.ts": {
+      "access": "user",
+      "why": "getUserCrmConfig: a non-privileged user with a self-assigned non-shared location gets the house CRM_PIT."
+    },
+    "src/app/api/console/crm/contacts/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/crm/conversations/messages/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/crm/conversations/route.ts": {
+      "access": "user",
+      "why": "getUserCrmConfig; arbitrary contactId with the house key."
+    },
+    "src/app/api/console/crm/knowledge-bases/route.ts": {
+      "access": "user",
+      "why": "getUserCrmConfig; same root cause (house key for a self-assigned location)."
+    },
+    "src/app/api/console/crm/locations/route.ts": {
+      "access": "user",
+      "why": "POST inserts/updates user_crm_accounts for ANY caller locationId via service role, no ownership or key check. Root of the CRM-route chain."
+    },
+    "src/app/api/console/crm/pipelines/route.ts": {
+      "access": "user",
+      "why": "getUserCrmConfig; PUT takes an arbitrary opportunityId with the house key."
+    },
+    "src/app/api/console/crm/proof/route.ts": {
+      "access": "user",
+      "why": "getUserCrmConfig; same root cause."
+    },
+    "src/app/api/console/crm/tags/route.ts": {
+      "access": "user",
+      "why": "getUserCrmConfig; same root cause."
+    },
+    "src/app/api/console/execute/route.ts": {
+      "access": "user",
+      "why": "Verified getUser; ONMCP_URL unset in prod so it only reaches localhost."
+    },
+    "src/app/api/console/facebook-ads/create/route.ts": {
+      "access": "user",
+      "why": "Verified session; caller's own connection."
+    },
+    "src/app/api/console/google-export/route.ts": {
+      "access": "user",
+      "why": "Verified session; would return GOOGLE_CLIENT_SECRET to any user if that env were set (unset in prod)."
+    },
+    "src/app/api/console/google-status/route.ts": {
+      "access": "user",
+      "why": "Verified session; own status."
+    },
+    "src/app/api/console/health/route.ts": {
+      "access": "public",
+      "why": "dashboard status badge; live provider tests are admin-only (?deep=1)"
+    },
+    "src/app/api/console/integrations/route.ts": {
+      "access": "user",
+      "why": "Verified session; own rows."
+    },
+    "src/app/api/console/landing-pages/route.ts": {
+      "access": "user",
+      "why": "resolveAuth; caller locationId reads location_branding; unmetered platform AI (16384 tokens)."
+    },
+    "src/app/api/console/locations/route.ts": {
+      "access": "user",
+      "why": "POST ownership check accepts user_crm_accounts rows (self-assignable) then sets profiles.crm_location_id via service role; GET self-fetches /api/console/account using the request host."
+    },
+    "src/app/api/console/migrate/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/monitor/route.ts": {
+      "access": "public",
+      "why": "Fixed RSS fetches, no caller URL."
+    },
+    "src/app/api/console/plan/route.ts": {
+      "access": "user",
+      "why": "Verified session; own plan."
+    },
+    "src/app/api/console/plan/switch/route.ts": {
+      "access": "user",
+      "why": "Paid->Paid with an unset target price (enterprise monthly env missing) skips Stripe and still sets profiles.plan and product_subscriptions.tier."
+    },
+    "src/app/api/console/premium-templates/route.ts": {
+      "access": "public",
+      "why": "Public catalogue, no side effects."
+    },
+    "src/app/api/console/request-integration/route.ts": {
+      "access": "user",
+      "why": "Verified session; own requests."
+    },
+    "src/app/api/console/seo/route.ts": {
+      "access": "user|admin",
+      "why": "Any signed-in user reads the site's Search Console data and triggers sitemap/IndexNow submissions; should be admin-only (low)."
+    },
+    "src/app/api/console/smartlead/route.ts": {
+      "access": "user",
+      "why": "Own vault key only."
+    },
+    "src/app/api/console/social/accounts/route.ts": {
+      "access": "user",
+      "why": "Verified session; own accounts."
+    },
+    "src/app/api/console/social/hashtags/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/social/post/route.ts": {
+      "access": "user",
+      "why": "Verified session; posts only with the caller's own LinkedIn/Reddit/Dev.to tokens."
+    },
+    "src/app/api/console/social/schedule/route.ts": {
+      "access": "user",
+      "why": "User client insert, RLS-scoped."
+    },
+    "src/app/api/console/store/cart-checkout/route.ts": {
+      "access": "user",
+      "why": "Verified session; prices read from DB, not the body. CORS * is not credentialed."
+    },
+    "src/app/api/console/store/checkout/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/store/download/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/store/purchases/route.ts": {
+      "access": "user",
+      "why": "Own purchases."
+    },
+    "src/app/api/console/store/route.ts": {
+      "access": "public",
+      "why": "Public listings; .or() search interpolation (low)."
+    },
+    "src/app/api/console/store/subscribe/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/store/webhook/route.ts": {
+      "access": "signed-webhook",
+      "why": "Stripe constructEvent with STRIPE_STORE_WEBHOOK_SECRET (set in prod); rejects missing signature."
+    },
+    "src/app/api/console/tracking/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/usage/route.ts": {
+      "access": "user",
+      "why": "Own usage."
+    },
+    "src/app/api/console/vault-files/route.ts": {
+      "access": "user",
+      "why": "Verified session; own files."
+    },
+    "src/app/api/console/wizard/build/route.ts": {
+      "access": "user",
+      "why": "signed-in wizard build; per-user AI cap"
+    },
+    "src/app/api/console/wizard/chat/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/console/workflows/route.ts": {
+      "access": "user",
+      "why": "GET is a public proxy to ONMCP_URL (unset -> localhost); POST verified session."
+    },
+    "src/app/api/convert/route.ts": {
+      "access": "user",
+      "why": "Verified session; inserts own user_workflows row."
+    },
+    "src/app/api/council/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/courses/[slug]/checkout/route.ts": {
+      "access": "user",
+      "why": "Verified session; price from DB."
+    },
+    "src/app/api/courses/[slug]/enroll/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/courses/[slug]/lessons/[lessonSlug]/complete/route.ts": {
+      "access": "user",
+      "why": "Verified session; own enrollment."
+    },
+    "src/app/api/courses/[slug]/lessons/[lessonSlug]/route.ts": {
+      "access": "public",
+      "why": "Nulls content for gated lessons, but the lessons table is readable/writable by anon (public ALL policy), so the paywall is moot."
+    },
+    "src/app/api/courses/[slug]/route.ts": {
+      "access": "public",
+      "why": "Public course page data."
+    },
+    "src/app/api/courses/deploy/route.ts": {
+      "access": "public",
+      "why": "Uses the caller's own access token to call the CRM; no platform key."
+    },
+    "src/app/api/courses/enrollments/route.ts": {
+      "access": "user",
+      "why": "Own enrollments."
+    },
+    "src/app/api/courses/generate/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/courses/route.ts": {
+      "access": "public",
+      "why": "Published course list."
+    },
+    "src/app/api/crm-agent/trigger/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/crm/oauth/callback/route.ts": {
+      "access": "public",
+      "why": "OAuth callback with state nonce cookie + PKCE verifier; fixed redirect targets."
+    },
+    "src/app/api/crm/oauth/install/route.ts": {
+      "access": "public",
+      "why": "CRM_APP_CLIENT_ID unset -> 500."
+    },
+    "src/app/api/crm/oauth/sso/route.ts": {
+      "access": "public",
+      "why": "Fails closed (CRM_APP_SSO_KEY unset). Invented AES-256-ECB scheme, no expiry check (would need rework before enabling)."
+    },
+    "src/app/api/crm/oauth/webhook/route.ts": {
+      "access": "signed-webhook",
+      "why": "signed by the sender"
+    },
+    "src/app/api/cron/aeo-evaluate/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/blog-seo/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/content-generate/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/evaluate-interventions/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/flows/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/linkedin-posts/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/personas/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/reddit-engine/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/score-all/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/serp-track/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/social-post/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/cron/spa-scoring/route.ts": {
+      "access": "cron-secret",
+      "why": "authHeader !== `Bearer ${CRON_SECRET}` in production. Set, so OK; if ever unset, 'Bearer undefined' passes. Never logged a run (0 crm_workflow_runs rows)."
+    },
+    "src/app/api/dashboard/grid/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/exec/acknowledge/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/exec/clients/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/exec/flags/route.ts": {
+      "access": "user",
+      "why": "Bearer Supabase JWT verified with getUser(token). Table exec_alerts missing."
+    },
+    "src/app/api/exec/score/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/exec/scores/route.ts": {
+      "access": "user",
+      "why": "Bearer JWT verified via getUser, or /api/console/account cookie fallback (verified)."
+    },
+    "src/app/api/execute/route.ts": {
+      "access": "user",
+      "why": "resolveAuth: 0n_ token (access_tokens/profiles) or verified session. Platform env keys only for owner/admin (fixed 2026-12-12). Scoped-token `permissions` are never checked. GET lists tools (public)."
+    },
+    "src/app/api/extension/auth/route.ts": {
+      "access": "user",
+      "why": "GET: verified session -> mints HMAC token (key EXTENSION_TOKEN_SECRET || SUPABASE_SERVICE_ROLE_KEY || 'extension-fallback-secret'); the api_tokens upsert targets columns that do not exist (platform, device_name) so nothing is stored. POST validates HMAC + DB row (always 'revoked' now)."
+    },
+    "src/app/api/extension/execute/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/extension/modules/route.ts": {
+      "access": "service-token",
+      "why": "HMAC-only extension token; lists extension listings + caller's purchases."
+    },
+    "src/app/api/feed/blog/route.ts": {
+      "access": "public",
+      "why": "Public RSS of published posts (service role, status=published)."
+    },
+    "src/app/api/feed/changelog/route.ts": {
+      "access": "public",
+      "why": "Static changelog feed."
+    },
+    "src/app/api/feed/forum/route.ts": {
+      "access": "public",
+      "why": "Public RSS of 50 threads; joins profiles(email) and uses the email local-part as author when full_name is empty."
+    },
+    "src/app/api/feed/sxo/route.ts": {
+      "access": "public",
+      "why": "Template-generated RSS from query params; no fetch, no DB."
+    },
+    "src/app/api/feedback/route.ts": {
+      "access": "public",
+      "why": "Logs body to console only."
+    },
+    "src/app/api/figma/disconnect/route.ts": {
+      "access": "user",
+      "why": "Verified session; disconnects own Figma."
+    },
+    "src/app/api/figma/oauth/callback/route.ts": {
+      "access": "public",
+      "why": "OAuth callback; random state stored server-side for the initiating user"
+    },
+    "src/app/api/figma/oauth/route.ts": {
+      "access": "user",
+      "why": "Verified session; starts Figma OAuth."
+    },
+    "src/app/api/figma/status/route.ts": {
+      "access": "user",
+      "why": "Verified session; own status."
+    },
+    "src/app/api/flows/[id]/enroll/route.ts": {
+      "access": "service-token",
+      "why": "FLOW_API_TOKEN bearer or x-flow-token (set in prod; fail-closed in prod if unset)."
+    },
+    "src/app/api/flows/route.ts": {
+      "access": "service-token|admin",
+      "why": "server-to-server credential or admin only"
+    },
+    "src/app/api/flows/run-now/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/ghl-agent/trigger/route.ts": {
+      "access": "service-token|signed-webhook|user",
+      "why": "internal key, webhook secret, or verified console user (capped)"
+    },
+    "src/app/api/health/route.ts": {
+      "access": "public",
+      "why": "Health JSON (env, sentry flag, db ok)."
+    },
+    "src/app/api/hub/session/route.ts": {
+      "access": "user",
+      "why": "Verified session; returns first name + IKY challenge. Trust cookie = sha256(userId::HUB_TRUST_SECRET||SERVICE_ROLE_KEY||'onvault-dev'); enforced nowhere server-side."
+    },
+    "src/app/api/hub/verify/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/interest/route.ts": {
+      "access": "public",
+      "why": "Public lead capture: CRM contact upsert + note in house location; no captcha/rate limit."
+    },
+    "src/app/api/investors/sign/route.ts": {
+      "access": "public",
+      "why": "Public NDA sign; returns access token; no email verification."
+    },
+    "src/app/api/investors/verify/route.ts": {
+      "access": "public",
+      "why": "Bearer-uuid NDA token lookup; returns name/email of that signer."
+    },
+    "src/app/api/library/registry/categories/route.ts": {
+      "access": "public",
+      "why": "Public shadcn registry categories."
+    },
+    "src/app/api/library/registry/category/[slug]/route.ts": {
+      "access": "public",
+      "why": "Public registry items."
+    },
+    "src/app/api/linkedin/ads/accounts/route.ts": {
+      "access": "user",
+      "why": "Verified session; own LinkedIn token."
+    },
+    "src/app/api/linkedin/ads/analytics/route.ts": {
+      "access": "user",
+      "why": "Verified session; own LinkedIn token."
+    },
+    "src/app/api/linkedin/ads/campaigns/route.ts": {
+      "access": "user",
+      "why": "Verified session; own LinkedIn token."
+    },
+    "src/app/api/linkedin/ads/conversions/route.ts": {
+      "access": "user",
+      "why": "Verified session; own LinkedIn token."
+    },
+    "src/app/api/linkedin/auth/callback/route.ts": {
+      "access": "user",
+      "why": "OAuth callback; state cookie and signed-in user must both match"
+    },
+    "src/app/api/linkedin/auth/route.ts": {
+      "access": "user",
+      "why": "Verified session; sets state cookie."
+    },
+    "src/app/api/linkedin/interact/route.ts": {
+      "access": "public",
+      "why": "Unauthenticated log write (ai_interactions)."
+    },
+    "src/app/api/linkedin/member/route.ts": {
+      "access": "user",
+      "why": "Verified session; own member, tokens stripped."
+    },
+    "src/app/api/linkedin/onboard/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/linkedin/post/automate/route.ts": {
+      "access": "user",
+      "why": "Verified session + member.user_id ownership check."
+    },
+    "src/app/api/linkedin/post/generate/route.ts": {
+      "access": "user",
+      "why": "Verified session + ownership; AI generation, no rate limit."
+    },
+    "src/app/api/linkedin/post/preview/route.ts": {
+      "access": "user",
+      "why": "Verified session + ownership; AI generation."
+    },
+    "src/app/api/linkedin/post/publish/route.ts": {
+      "access": "user",
+      "why": "Verified session + ownership."
+    },
+    "src/app/api/linkedin/receipt/route.ts": {
+      "access": "user",
+      "why": "Verified session + ownership."
+    },
+    "src/app/api/mail/campaigns/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/mail/route.ts": {
+      "access": "user",
+      "why": "Verified session; all reads/writes user_id scoped."
+    },
+    "src/app/api/mail/sequences/route.ts": {
+      "access": "user",
+      "why": "Verified session; POST generate:true calls Anthropic Sonnet (2000 tokens) per request with no plan check or rate limit."
+    },
+    "src/app/api/marketplace/actions/execute/route.ts": {
+      "access": "signed-webhook",
+      "why": "NO signature/auth. Installation check skipped when extras.locationId is omitted. Proxies any tool/workflow/AI prompt to ONMCP_HTTP_URL (default localhost:3001) with Bearer ONMCP_API_KEY. 0 executions ever logged; live only if ONMCP_HTTP_URL is configured (not verifiable without a side effect). \u2014 gated 2026-12-13"
+    },
+    "src/app/api/marketplace/actions/fields/route.ts": {
+      "access": "public",
+      "why": "Static field metadata."
+    },
+    "src/app/api/marketplace/courses/drafts/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/marketplace/courses/generate/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/marketplace/courses/publish/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/marketplace/listings/route.ts": {
+      "access": "public",
+      "why": "Public active listings; search string interpolated into a PostgREST or() filter."
+    },
+    "src/app/api/marketplace/oauth/callback/route.ts": {
+      "access": "public",
+      "why": "CRM OAuth code exchange; state generated at install but never stored or checked."
+    },
+    "src/app/api/marketplace/oauth/install/route.ts": {
+      "access": "public",
+      "why": "Redirect to CRM consent."
+    },
+    "src/app/api/marketplace/stats/route.ts": {
+      "access": "public",
+      "why": "Public counts (all 0)."
+    },
+    "src/app/api/marketplace/triggers/fire/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/marketplace/triggers/subscribe/route.ts": {
+      "access": "signed-webhook",
+      "why": "signed by the sender"
+    },
+    "src/app/api/mcp/execute/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/mcp/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/oauth/authorize/route.ts": {
+      "access": "user",
+      "why": "Verified session; exact redirect_uri match; scopes validated."
+    },
+    "src/app/api/oauth/revoke/route.ts": {
+      "access": "public",
+      "why": "RFC 7009; revokes a token the caller already holds."
+    },
+    "src/app/api/oauth/token/route.ts": {
+      "access": "service-token",
+      "why": "Client secret (sha256) + one-time code (select-then-update, not atomic)."
+    },
+    "src/app/api/oauth/userinfo/route.ts": {
+      "access": "service-token",
+      "why": "Bearer OAuth access token introspected; claims by scope. email_verified always true."
+    },
+    "src/app/api/og/blog/route.tsx": {
+      "access": "public",
+      "why": "OG image from query params."
+    },
+    "src/app/api/onboarding/complete/route.ts": {
+      "access": "user",
+      "why": "Verified session; own profile; provisioning gated in provisionUser."
+    },
+    "src/app/api/onboarding/experiment/route.ts": {
+      "access": "user",
+      "why": "Verified session; own rows."
+    },
+    "src/app/api/oncall/brain/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/oncall/conversations/route.ts": {
+      "access": "user",
+      "why": "verified session; update scoped .eq(user_id)"
+    },
+    "src/app/api/onpress/chat/route.ts": {
+      "access": "service-token",
+      "why": "OAuth bearer via requireScope('runs:spend'); never deducts runs (house Groq/Anthropic)"
+    },
+    "src/app/api/onpress/checkout/route.ts": {
+      "access": "public",
+      "why": "creates a Stripe checkout session at a fixed server-side price"
+    },
+    "src/app/api/onpress/download/[id]/route.ts": {
+      "access": "user",
+      "why": "verified session; ownership via onpress_projects.user_id"
+    },
+    "src/app/api/onpress/extract/route.ts": {
+      "access": "user",
+      "why": "verified session; project ownership checked before service-role update"
+    },
+    "src/app/api/onpress/generate/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/onpress/projects/[id]/route.ts": {
+      "access": "user",
+      "why": "verified session; scoped by user_id (RLS + eq)"
+    },
+    "src/app/api/onpress/projects/route.ts": {
+      "access": "user",
+      "why": "verified session"
+    },
+    "src/app/api/onpress/vault/route.ts": {
+      "access": "service-token",
+      "why": "OAuth bearer requireScope('vault:read'); scoped to token user"
+    },
+    "src/app/api/outreach/download/route.ts": {
+      "access": "user",
+      "why": "verified session; echoes caller data as CSV"
+    },
+    "src/app/api/outreach/enrich/route.ts": {
+      "access": "user",
+      "why": "verified session; charges 1 run but customFields unbounded (each = Claude web-search call)"
+    },
+    "src/app/api/outreach/sequence/route.ts": {
+      "access": "user",
+      "why": "verified session; runs charged"
+    },
+    "src/app/api/outreach/upload/route.ts": {
+      "access": "user",
+      "why": "verified session; parses caller CSV"
+    },
+    "src/app/api/personas/[id]/route.ts": {
+      "access": "admin",
+      "why": "verified session + email allow-list"
+    },
+    "src/app/api/personas/converse/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/personas/generate/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/personas/route.ts": {
+      "access": "admin",
+      "why": "verified session + email allow-list"
+    },
+    "src/app/api/personas/workflows/route.ts": {
+      "access": "admin",
+      "why": "verified session + admin; forwards admin cookie to request.nextUrl.origin"
+    },
+    "src/app/api/projects/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/projects/tasks/route.ts": {
+      "access": "user",
+      "why": "verified session"
+    },
+    "src/app/api/provision/route.ts": {
+      "access": "service-token",
+      "why": "x-provision-secret vs PROVISION_SECRET (unset in prod \u2192 always 401); Stripe check"
+    },
+    "src/app/api/qa/distribute/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/qa/generate/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/qa/reddit/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/reddit/generate/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/registry/route.ts": {
+      "access": "public",
+      "why": "public registry read with sanitised search"
+    },
+    "src/app/api/registry/sync/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/request-access/route.ts": {
+      "access": "public",
+      "why": "public waitlist form \u2192 CRM contact + waitlist row (by design)"
+    },
+    "src/app/api/roi-calculator/route.ts": {
+      "access": "public",
+      "why": "public lead form \u2192 CRM upsert by email + tags + note on any existing contact"
+    },
+    "src/app/api/runs/balance/route.ts": {
+      "access": "user",
+      "why": "getUser() verified"
+    },
+    "src/app/api/runs/history/route.ts": {
+      "access": "user",
+      "why": "getUser() verified"
+    },
+    "src/app/api/runs/packs/route.ts": {
+      "access": "public",
+      "why": "public price list"
+    },
+    "src/app/api/runs/purchase/route.ts": {
+      "access": "user",
+      "why": "getUser() verified; GET ?return= used as Stripe success/cancel URL (post-checkout open redirect)"
+    },
+    "src/app/api/security/health/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/security/scan/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/skill/auth/route.ts": {
+      "access": "public",
+      "why": "password sign-in proxy (Supabase signInWithPassword); no rate limit beyond Supabase's"
+    },
+    "src/app/api/skill/config/route.ts": {
+      "access": "public",
+      "why": "static JSON"
+    },
+    "src/app/api/skill/dashboard/route.ts": {
+      "access": "public",
+      "why": "static HTML"
+    },
+    "src/app/api/skill/download/route.ts": {
+      "access": "public",
+      "why": "static SKILL.md"
+    },
+    "src/app/api/skill/install/route.ts": {
+      "access": "public",
+      "why": "static shell script"
+    },
+    "src/app/api/skill/runs/route.ts": {
+      "access": "user",
+      "why": "verifySkillToken \u2192 auth.getUser(token)"
+    },
+    "src/app/api/skill/session/route.ts": {
+      "access": "user",
+      "why": "verifySkillToken"
+    },
+    "src/app/api/skill/store/route.ts": {
+      "access": "user",
+      "why": "verifySkillToken; ?slug returns full listing incl. workflow_data without purchase check"
+    },
+    "src/app/api/skill/vault/route.ts": {
+      "access": "user",
+      "why": "verifySkillToken; scoped by user.id; ciphertext key derived from user_id (not secret)"
+    },
+    "src/app/api/slack/callback/route.ts": {
+      "access": "public",
+      "why": "OAuth callback; stores bot_token in slack_installations (table readable by anon key)"
+    },
+    "src/app/api/slack/command/route.ts": {
+      "access": "signed-webhook",
+      "why": "Slack HMAC v0 verified (fail-closed); runMCPCommand \u2192 /api/mcp/execute (MCP_API_KEY unset \u2192 401)"
+    },
+    "src/app/api/slack/commands/route.ts": {
+      "access": "signed-webhook",
+      "why": "Slack HMAC verified, but ANY user of ANY installed workspace gets '/0n run' executing CRM/Stripe/Slack tools on RocketOpp's own env keys"
+    },
+    "src/app/api/slack/events/route.ts": {
+      "access": "signed-webhook",
+      "why": "Slack HMAC verified; app_mention/DM \u2192 executeAction on platform env keys, no workspace/user allow-list"
+    },
+    "src/app/api/slack/install/route.ts": {
+      "access": "public",
+      "why": "redirect to Slack authorize"
+    },
+    "src/app/api/slack/interactions/route.ts": {
+      "access": "signed-webhook",
+      "why": "Slack HMAC verified"
+    },
+    "src/app/api/slack/oauth/route.ts": {
+      "access": "public",
+      "why": "code exchange, stores nothing"
+    },
+    "src/app/api/social/generate-post/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/social/reddit/auth/callback/route.ts": {
+      "access": "user",
+      "why": "OAuth callback; state cookie and signed-in user must both match"
+    },
+    "src/app/api/social/reddit/auth/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/sparks/balance/route.ts": {
+      "access": "user",
+      "why": "verified session; grants 100 free runs on first call"
+    },
+    "src/app/api/spots/route.ts": {
+      "access": "public",
+      "why": "profile count via anon client"
+    },
+    "src/app/api/store/[...path]/route.ts": {
+      "access": "user|cron-secret|admin",
+      "why": "signed-in user; own data or scheduler (CRON_SECRET) or admin only"
+    },
+    "src/app/api/stripe/checkout/route.ts": {
+      "access": "public",
+      "why": "getUser() verified when present; setup_card accepts caller customer_id (any Stripe customer)"
+    },
+    "src/app/api/stripe/connect/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/stripe/portal/route.ts": {
+      "access": "user",
+      "why": "getUser() verified; customer from own profile"
+    },
+    "src/app/api/stripe/webhook/route.ts": {
+      "access": "signed-webhook",
+      "why": "stripe.webhooks.constructEvent with STRIPE_WEBHOOK_SECRET (fail-closed)"
+    },
+    "src/app/api/sxo-aeo/scan/route.ts": {
+      "access": "public",
+      "why": "free SXO/AEO scanner; fetches public http(s) URLs only (lib/security/safe-fetch)"
+    },
+    "src/app/api/sxo-mutation-stream/route.ts": {
+      "access": "public",
+      "why": "static content"
+    },
+    "src/app/api/sxo/audit/route.ts": {
+      "access": "public",
+      "why": "SXO audit, free for guests with run metering; public URLs only (safe-fetch)"
+    },
+    "src/app/api/sxo/formula/route.ts": {
+      "access": "public",
+      "why": "static templates"
+    },
+    "src/app/api/sxo/generate/route.ts": {
+      "access": "public",
+      "why": "deterministic templating, no AI"
+    },
+    "src/app/api/t/route.ts": {
+      "access": "public",
+      "why": "tracking pixel; service-role insert of any site_id (analytics pollution)"
+    },
+    "src/app/api/telegram/setup/route.ts": {
+      "access": "service-token",
+      "why": "POST needs Bearer TELEGRAM_WEBHOOK_SECRET (unset \u2192 500); GET public bot info"
+    },
+    "src/app/api/telegram/webhook/route.ts": {
+      "access": "signed-webhook",
+      "why": "signed by the sender"
+    },
+    "src/app/api/token/route.ts": {
+      "access": "user",
+      "why": "verified session; returns caller's own master token"
+    },
+    "src/app/api/token/validate/route.ts": {
+      "access": "public",
+      "why": "token oracle; returns identity for a valid token"
+    },
+    "src/app/api/tokens/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/training/cron/route.ts": {
+      "access": "cron-secret",
+      "why": "scheduler (CRON_SECRET)"
+    },
+    "src/app/api/training/ingest/route.ts": {
+      "access": "user",
+      "why": "verified session; writes user text straight into council_knowledge (brain) at tier>=3"
+    },
+    "src/app/api/training/leaderboard/route.ts": {
+      "access": "public",
+      "why": "public stats"
+    },
+    "src/app/api/training/run/route.ts": {
+      "access": "cron-secret|admin",
+      "why": "CRON_SECRET or verified admin email"
+    },
+    "src/app/api/vault/add/route.ts": {
+      "access": "user",
+      "why": "verified session"
+    },
+    "src/app/api/vault/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/vault/sync/route.ts": {
+      "access": "user",
+      "why": "bearer HMAC keyed on EXTENSION_TOKEN_SECRET||SERVICE_ROLE_KEY||'fallback-secret' (EXTENSION_TOKEN_SECRET unset in prod) then DB lookup; or verified session; vault_sync table absent"
+    },
+    "src/app/api/vendor/dashboard/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/vendor/listings/[id]/route.ts": {
+      "access": "user",
+      "why": "verified session + vendor_id ownership check on every write. Gap: PATCH publish / PUT price do not check is_approved or charges_enabled (vendor approval is self-service anyway, see onboarding)."
+    },
+    "src/app/api/vendor/listings/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/vendor/onboarding/route.ts": {
+      "access": "user",
+      "why": "verified session; POST init calls createConnectedAccount which upserts vendor_profiles.is_approved=true -> any free account self-approves as a marketplace vendor (comment says admin approval)."
+    },
+    "src/app/api/vendor/reviews/route.ts": {
+      "access": "public",
+      "why": "public listing reviews (no buyer ids); posting needs a verified session"
+    },
+    "src/app/api/web0n/admin/brief/route.ts": {
+      "access": "admin",
+      "why": "verified session + profiles.is_admin read under RLS; is_admin not user-updatable (column grants checked)."
+    },
+    "src/app/api/web0n/automation/route.ts": {
+      "access": "service-token",
+      "why": "server-to-server credential"
+    },
+    "src/app/api/web0n/builder/assets/[...path]/route.ts": {
+      "access": "public",
+      "why": "generated site preview, served sandboxed (CSP sandbox)"
+    },
+    "src/app/api/web0n/builder/route.ts": {
+      "access": "admin",
+      "why": "verified session + is_admin; generator leaves brandColors/googleData/googlePlaceId unescaped (feeds the XSS in assets route)."
+    },
+    "src/app/api/web0n/coupon-check/route.ts": {
+      "access": "public",
+      "why": "public by design; no rate limit -> coupon brute-force oracle; email-restricted codes validate when email omitted."
+    },
+    "src/app/api/web0n/places-search/route.ts": {
+      "access": "public",
+      "why": "business lookup for web0n onboarding; capped per visitor and per day"
+    },
+    "src/app/api/web0n/projects/[id]/revisions/route.ts": {
+      "access": "user",
+      "why": "verified session; user-scoped client under RLS; owner or is_admin check; PATCH admin only."
+    },
+    "src/app/api/web0n/projects/[id]/route.ts": {
+      "access": "user",
+      "why": "signed-in user; own data"
+    },
+    "src/app/api/web0n/projects/route.ts": {
+      "access": "public",
+      "why": "web0n intake form; guests allowed, capped per visitor"
+    },
+    "src/app/api/web0n/webhooks/route.ts": {
+      "access": "signed-webhook",
+      "why": "signed by the sender"
+    },
+    "src/app/api/webhooks/crm/route.ts": {
+      "access": "cron-secret|signed-webhook",
+      "why": "scheduler (CRON_SECRET) or signed by the sender"
+    },
+    "src/app/api/webhooks/supabase/route.ts": {
+      "access": "signed-webhook",
+      "why": "signed by the sender"
+    },
+    "src/app/api/workflows/agentic/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/workflows/executions/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/workflows/generate-and-run/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/workflows/integrations/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/workflows/library/route.ts": {
+      "access": "admin",
+      "why": "admin only"
+    },
+    "src/app/api/workflows/registry/route.ts": {
+      "access": "public",
+      "why": "static integration catalogue, no data access."
+    },
+    "src/app/api/wpsxo/checkout/route.ts": {
+      "access": "public",
+      "why": "public checkout session creation with fixed prices; returns raw Stripe error text."
+    },
+    "src/app/api/wpsxo/license/route.ts": {
+      "access": "public",
+      "why": "plugin licence-key check; the key is the credential"
+    },
+    "src/app/api/wpsxo/webhook/route.ts": {
+      "access": "signed-webhook",
+      "why": "signed by the sender"
+    }
+  }
+}

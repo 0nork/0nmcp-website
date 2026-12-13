@@ -8,6 +8,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireScope, type TokenInfo } from '@/lib/oauth'
+import { rateLimit, tooMany } from '@/lib/security/guards'
 
 const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages'
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || ''
@@ -42,6 +43,8 @@ export async function POST(request: NextRequest) {
   const authResult = await requireScope(request, 'runs:spend')
   if (authResult instanceof Response) return authResult
   const { tokenInfo } = authResult as { tokenInfo: TokenInfo }
+  // Capped per account: replies run on the platform's AI keys and deduct no runs.
+  if (!(await rateLimit(`ai:onpress-chat:${tokenInfo.userId}`, 600, 3600))) return tooMany()
 
   // ── Parse body ──
   let body: ChatRequest

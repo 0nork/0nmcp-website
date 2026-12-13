@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { callAI } from '@/lib/ai-provider'
 import { verifyToken } from '../auth/route'
+import { rateLimit, tooMany } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
@@ -30,6 +31,8 @@ export async function POST(request: NextRequest) {
   if (!userId) {
     return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
   }
+  // Capped per person: several modules call the platform's AI keys.
+  if (!(await rateLimit(`ai:extension-execute:${userId}`, 120, 3600))) return tooMany()
 
   let body: { module?: string; action?: string; data?: Record<string, unknown> }
   try {

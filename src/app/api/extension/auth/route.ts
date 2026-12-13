@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { randomBytes, createHmac } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
+import { safeEqual } from '@/lib/security/guards'
 
 export const dynamic = 'force-dynamic'
 
-const TOKEN_SECRET = process.env.EXTENSION_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'extension-fallback-secret'
+// No built-in fallback: with no secret configured, no token is issued or accepted.
+const TOKEN_SECRET = process.env.EXTENSION_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 
 function getAdmin() {
   return createClient(
@@ -15,12 +17,14 @@ function getAdmin() {
 }
 
 function generateToken(userId: string): string {
+  if (!TOKEN_SECRET) throw new Error('Extension tokens are not configured')
   const payload = `${userId}:${Date.now()}:${randomBytes(16).toString('hex')}`
   const signature = createHmac('sha256', TOKEN_SECRET).update(payload).digest('hex')
   return Buffer.from(`${payload}:${signature}`).toString('base64url')
 }
 
 export function verifyToken(token: string): string | null {
+  if (!TOKEN_SECRET) return null
   try {
     const decoded = Buffer.from(token, 'base64url').toString()
     const parts = decoded.split(':')
@@ -28,7 +32,7 @@ export function verifyToken(token: string): string | null {
     const signature = parts.pop()!
     const payload = parts.join(':')
     const expected = createHmac('sha256', TOKEN_SECRET).update(payload).digest('hex')
-    if (signature !== expected) return null
+    if (!safeEqual(signature, expected)) return null
     // Token is valid — extract user_id (first part)
     return parts[0]
   } catch {

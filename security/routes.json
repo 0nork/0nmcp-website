@@ -922,7 +922,7 @@
     },
     "src/app/api/extension/execute/route.ts": {
       "access": "service-token",
-      "why": "server-to-server credential"
+      "why": "extension token (HMAC-signed user id, no fallback secret); capped at 120 calls per person per hour"
     },
     "src/app/api/extension/modules/route.ts": {
       "access": "service-token",
@@ -1170,7 +1170,7 @@
     },
     "src/app/api/onpress/chat/route.ts": {
       "access": "service-token",
-      "why": "OAuth bearer via requireScope('runs:spend'); never deducts runs (house Groq/Anthropic)"
+      "why": "OAuth bearer via requireScope('runs:spend'); deducts no runs (house Groq/Anthropic), so capped at 600 replies per account per hour"
     },
     "src/app/api/onpress/checkout/route.ts": {
       "access": "public",
@@ -1342,7 +1342,7 @@
     },
     "src/app/api/slack/callback/route.ts": {
       "access": "public",
-      "why": "OAuth callback; stores bot_token in slack_installations (table readable by anon key)"
+      "why": "OAuth callback; stores bot_token in slack_installations (RLS service-role only, no anon select; checked 2026-12-13)"
     },
     "src/app/api/slack/command/route.ts": {
       "access": "signed-webhook",

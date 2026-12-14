@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { createClient } from '@supabase/supabase-js'
+import { on3SnapshotId, NO_ON3_SNAPSHOT } from '@/lib/on3-snapshot'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -125,6 +126,8 @@ class GHLClient {
     phone: string
     email: string
   }): Promise<string> {
+    const snapshotId = on3SnapshotId()
+    if (!snapshotId) throw new Error(NO_ON3_SNAPSHOT)
     const token = await this.getAccessToken()
 
     const response = await fetch(`${this.baseUrl}/locations/`, {
@@ -136,6 +139,7 @@ class GHLClient {
       },
       body: JSON.stringify({
         companyId: this.agencyId,
+        snapshotId,
         name: businessInfo.name,
         address: businessInfo.address,
         city: businessInfo.city,

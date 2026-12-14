@@ -25,6 +25,7 @@ import { createClient } from '@supabase/supabase-js'
 import * as Sentry from '@sentry/nextjs'
 import { checkCrmEligibility, CRM_PLAN_REQUIRED_MESSAGE } from '@/lib/crm-eligibility'
 import { isSharedLocation } from '@/lib/crm/config'
+import { on3SnapshotId, NO_ON3_SNAPSHOT } from '@/lib/on3-snapshot'
 
 const API_BASE = 'https://services.leadconnectorhq.com'
 const API_VERSION = '2021-07-28'
@@ -247,7 +248,8 @@ export async function provisionUser(params: {
     // templates. It comes ONLY from CRM_SNAPSHOT_ID (no default id since
     // 2026-12-12) and rides on the create call, the one moment the CRM attaches
     // one: CreateLocationDto takes `snapshotId`; the update call does not.
-    const snapshotId = (process.env.CRM_SNAPSHOT_ID || '').trim()
+    const snapshotId = on3SnapshotId()
+    if (!snapshotId) throw new Error(NO_ON3_SNAPSHOT)
 
     const locationName = params.company
       ? `${params.company} — 0n`
@@ -267,7 +269,7 @@ export async function provisionUser(params: {
             allowDuplicateContact: false,
             allowDuplicateOpportunity: false,
           },
-          ...(snapshotId ? { snapshotId } : {}),
+          snapshotId,
         }),
         signal: AbortSignal.timeout(20000),
       })

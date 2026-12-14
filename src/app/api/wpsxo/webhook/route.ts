@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { checkoutQualifiesForCrm } from '@/lib/crm-eligibility'
+import { on3SnapshotId, NO_ON3_SNAPSHOT } from '@/lib/on3-snapshot'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '')
 const WEBHOOK_SECRET = process.env.WPSXO_WEBHOOK_SECRET || process.env.STRIPE_WEBHOOK_SECRET || ''
@@ -69,7 +70,9 @@ async function handleCheckout(session: Stripe.Checkout.Session) {
   //    include a CRM account (owner ruling 2026-12-12, "free app, paid CRM").
   let crmLocationId = ''
   const crmEligible = await checkoutQualifiesForCrm(session.id, session.payment_status)
-  if (crmEligible) try {
+  const on3Snap = on3SnapshotId()
+  if (crmEligible && !on3Snap) console.error(`[wpsxo] CRM sub-account NOT created for ${email}: ${NO_ON3_SNAPSHOT}`)
+  if (crmEligible && on3Snap) try {
     const crmRes = await fetch(`${CRM_API}/locations/`, {
       method: 'POST',
       headers: {
@@ -81,7 +84,7 @@ async function handleCheckout(session: Stripe.Checkout.Session) {
         companyId: 'bknfhTkdDLapbwfZqQNi',
         name: `WP-SXO: ${email}`,
         email: email,
-        templateId: '', // TODO: add snapshot template ID for pre-built funnel
+        snapshotId: on3Snap,
       }),
     })
     const crmData = await crmRes.json() as Record<string, unknown>

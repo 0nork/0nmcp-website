@@ -28,6 +28,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient }              from '@supabase/supabase-js'
 import { subscriptionQualifiesForCrm } from '@/lib/crm-eligibility'
+import { on3SnapshotId, NO_ON3_SNAPSHOT } from '@/lib/on3-snapshot'
 
 const API_BASE    = 'https://services.leadconnectorhq.com'
 const API_VERSION = '2021-07-28'
@@ -80,6 +81,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }, { status: 403 })
   }
 
+  const on3Snap = on3SnapshotId()
+  if (!on3Snap) return NextResponse.json({ error: NO_ON3_SNAPSHOT }, { status: 503 })
   try {
     // Step 1 — Create sub-location
     const locationRes = await fetch(`${API_BASE}/locations/`, {
@@ -97,7 +100,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         country:     'US',
         timezone:    'America/New_York',
         companyId:   process.env.CRM_COMPANY_ID!,
-        snapshotId:  process.env.CRM_BASE_SNAPSHOT_ID,  // optional — base config snapshot
+        snapshotId:  on3Snap,  // the 0n3 snapshot, always (2026-12-14)
       }),
     })
 

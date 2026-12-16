@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { headers } from 'next/headers'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -6,7 +7,6 @@ import { STATS } from '@/data/stats'
 import './globals.css'
 import SiteChrome from '@/components/SiteChrome'
 import Providers from '@/components/Providers'
-import { VoiceAIFloatingButton } from '@/components/voice-ai-floating'
 // ExitIntentPopup and SignupGate permanently removed — never show popups on the backend
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 
@@ -150,7 +150,8 @@ export default async function RootLayout({
         <Providers>
           <SiteChrome isWeb0n={isWeb0n}>{children}</SiteChrome>
           {/* Jaxx — same Voice AI widget that runs on 0ncore.com */}
-          {!isWeb0n && <VoiceAIFloatingButton />}
+          {/* The 0n help chat (0n3.app/chat.js, 2026-12-15): answered by the 0nCore CRM house AI from the help center. Replaces the CRM voice-widget bubble, which opened an empty panel. */}
+          {!isWeb0n && <Script src="https://0n3.app/chat.js" strategy="lazyOnload" />}
         </Providers>
         <GoogleAnalytics />
         <Analytics />
